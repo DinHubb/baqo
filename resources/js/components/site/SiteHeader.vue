@@ -3,7 +3,6 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { Check, Languages, Menu, Moon, Phone, Sun } from '@lucide/vue';
 import { computed } from 'vue';
 import SiteLogo from '@/components/site/SiteLogo.vue';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -35,7 +34,7 @@ const page = usePage();
 const { t, locale, localePath, switchLocalePath } = useLocale();
 const { resolvedAppearance, updateAppearance } = useAppearance();
 
-type NavLink = { label: string; href: string; active: boolean; badge?: string };
+type NavLink = { label: string; href: string; active: boolean };
 
 function isActive(path: string): boolean {
     return page.url.startsWith(localePath(path));
@@ -62,7 +61,6 @@ const nav = computed<NavLink[]>(() => [
         label: t('nav.khotira'),
         href: localePath('/khotira'),
         active: isActive('/khotira'),
-        badge: t('common.soon'),
     },
 ]);
 
@@ -95,9 +93,6 @@ function toggleAppearance(): void {
                                 "
                             >
                                 {{ item.label }}
-                                <Badge v-if="item.badge" variant="secondary">
-                                    {{ item.badge }}
-                                </Badge>
                             </Link>
                         </NavigationMenuLink>
                     </NavigationMenuItem>
@@ -179,9 +174,6 @@ function toggleAppearance(): void {
                                 "
                             >
                                 {{ item.label }}
-                                <Badge v-if="item.badge" variant="secondary">
-                                    {{ item.badge }}
-                                </Badge>
                             </Link>
                         </nav>
                         <Separator />
