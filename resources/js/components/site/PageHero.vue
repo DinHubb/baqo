@@ -14,7 +14,7 @@ defineProps<{
             {{ headline }}
         </p>
         <h1
-            class="mx-auto max-w-3xl text-5xl font-bold tracking-tight text-balance sm:text-7xl"
+            class="text-5xl font-bold tracking-tight text-pretty sm:text-7xl"
         >
             {{ title }}
         </h1>
