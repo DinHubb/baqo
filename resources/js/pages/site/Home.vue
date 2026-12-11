@@ -202,21 +202,47 @@ function choosePackage(id: PackageId): void {
             </div>
         </PageSection>
 
-        <PageSection :title="t('home.faqTitle')" container-class="max-w-3xl">
-            <Accordion type="multiple">
-                <AccordionItem
-                    v-for="(item, index) in faq"
-                    :key="item.label"
-                    :value="String(index)"
-                >
-                    <AccordionTrigger class="text-base">
-                        {{ item.label }}
-                    </AccordionTrigger>
-                    <AccordionContent class="text-base text-muted-foreground">
-                        {{ item.content }}
-                    </AccordionContent>
-                </AccordionItem>
-            </Accordion>
+        <PageSection>
+            <div class="grid gap-10 lg:grid-cols-3 lg:gap-16">
+                <div class="flex flex-col items-start gap-4">
+                    <h2
+                        class="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl"
+                    >
+                        {{ t('home.faqTitle') }}
+                    </h2>
+                    <p class="text-base text-muted-foreground sm:text-lg">
+                        {{ t('home.faqDescription') }}
+                    </p>
+                    <Button size="lg" variant="outline" class="mt-2" as-child>
+                        <a :href="contacts.phoneHref">
+                            <Phone />
+                            {{
+                                t('common.callNumber', {
+                                    phone: contacts.shortPhone,
+                                })
+                            }}
+                        </a>
+                    </Button>
+                </div>
+                <Accordion type="multiple" class="lg:col-span-2">
+                    <AccordionItem
+                        v-for="(item, index) in faq"
+                        :key="item.label"
+                        :value="String(index)"
+                    >
+                        <AccordionTrigger
+                            class="text-base font-semibold hover:no-underline"
+                        >
+                            {{ item.label }}
+                        </AccordionTrigger>
+                        <AccordionContent
+                            class="text-base text-muted-foreground"
+                        >
+                            {{ item.content }}
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
+            </div>
         </PageSection>
 
         <PageSection>
