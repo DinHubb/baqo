@@ -42,16 +42,16 @@ defineEmits<{
     >
         <CardHeader>
             <div class="flex items-center justify-between gap-2">
-                <CardTitle class="text-xl">{{ title }}</CardTitle>
+                <CardTitle class="text-2xl sm:text-3xl">{{ title }}</CardTitle>
                 <Badge v-if="badge">{{ badge }}</Badge>
             </div>
-            <CardDescription v-if="description">
+            <CardDescription v-if="description" class="text-base">
                 {{ description }}
             </CardDescription>
         </CardHeader>
         <CardContent class="flex flex-1 flex-col gap-6">
             <div>
-                <p class="text-3xl font-semibold">
+                <p class="text-3xl font-semibold sm:text-4xl">
                     {{ price }}
                     <span
                         v-if="billingPeriod"
@@ -60,17 +60,17 @@ defineEmits<{
                         {{ billingPeriod }}
                     </span>
                 </p>
-                <p v-if="tagline" class="mt-1 text-sm text-muted-foreground">
+                <p v-if="tagline" class="mt-1 text-base font-semibold">
                     {{ tagline }}
                 </p>
             </div>
-            <ul class="flex flex-col gap-3 text-sm">
+            <ul class="flex flex-col gap-3 text-sm text-muted-foreground">
                 <li
                     v-for="feature in features"
                     :key="feature"
-                    class="flex items-start gap-2"
+                    class="flex items-center gap-2"
                 >
-                    <Check class="mt-0.5 size-4 shrink-0 text-primary" />
+                    <Check class="size-5 shrink-0 text-primary" />
                     <span>{{ feature }}</span>
                 </li>
             </ul>
