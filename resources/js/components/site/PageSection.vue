@@ -27,7 +27,7 @@ const props = defineProps<{
             >
                 <h2
                     v-if="props.title"
-                    class="text-3xl font-bold tracking-tight text-balance sm:text-4xl"
+                    class="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl"
                 >
                     {{ props.title }}
                 </h2>
