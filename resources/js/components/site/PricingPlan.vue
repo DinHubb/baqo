@@ -64,7 +64,7 @@ defineEmits<{
                     {{ tagline }}
                 </p>
             </div>
-            <ul class="flex flex-col gap-3 text-sm text-muted-foreground">
+            <ul class="flex flex-col gap-3 text-base text-muted-foreground">
                 <li
                     v-for="feature in features"
                     :key="feature"
