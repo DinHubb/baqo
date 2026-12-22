@@ -24,7 +24,7 @@ Route::middleware(SetLocale::class.':ru')->group(fn () => $sitePages());
 
 Route::middleware(SetLocale::class.':tg')->prefix('tg')->name('tg.')->group(fn () => $sitePages());
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     // The admin panel is the only authenticated landing area; keep the
     // `dashboard` name for compatibility by redirecting it to /admin.
     Route::redirect('dashboard', '/admin')->name('dashboard');
