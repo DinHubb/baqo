@@ -12,3 +12,15 @@ export type NavItem = {
     icon?: LucideIcon;
     isActive?: boolean;
 };
+
+export type AdminNavItem = {
+    title: string;
+    href: NonNullable<InertiaLinkProps['href']>;
+    icon?: LucideIcon;
+    permission?: string;
+};
+
+export type AdminNavGroup = {
+    label: string;
+    items: AdminNavItem[];
+};
