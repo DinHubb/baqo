@@ -11,12 +11,10 @@ import {
     ScrollText,
     Tent,
     Truck,
-    UserCog,
     Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import { useAuth } from '@/composables/useAuth';
-import { edit as profileEdit } from '@/routes/profile';
 import { dashboard, page } from '@/routes/admin';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { AdminNavGroup } from '@/types';
@@ -70,7 +68,6 @@ export function useAdminNav() {
             items: [
                 { title: 'Юзеры', href: usersIndex(), icon: Users, permission: 'manage users' },
                 { title: 'Журнал действий', href: page('audit'), icon: ScrollText, permission: 'view audit' },
-                { title: 'Профиль', href: profileEdit(), icon: UserCog },
             ],
         },
     ];
