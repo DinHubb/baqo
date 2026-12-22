@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Enums;
+
+enum Role: string
+{
+    case Admin = 'admin';
+    case Moderator = 'moderator';
+    case Operator = 'operator';
+
+    /**
+     * Permissions granted to this role.
+     *
+     * @return array<int, Permission>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            self::Admin => Permission::cases(),
+            self::Moderator => array_values(array_filter(
+                Permission::cases(),
+                fn (Permission $permission): bool => ! in_array($permission, [
+                    Permission::ManageUsers,
+                    Permission::ViewAudit,
+                ], true),
+            )),
+            self::Operator => [
+                Permission::ViewDashboard,
+                Permission::ViewApplications,
+                Permission::ViewDispatch,
+                Permission::ViewFeedback,
+            ],
+        };
+    }
+
+    /**
+     * Permission string values for this role.
+     *
+     * @return array<int, string>
+     */
+    public function permissionValues(): array
+    {
+        return array_map(fn (Permission $permission): string => $permission->value, $this->permissions());
+    }
+}
