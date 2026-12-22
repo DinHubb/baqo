@@ -23,6 +23,7 @@ class UserController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $users = User::query()
+            ->with('roles')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('name', 'like', "%{$search}%")

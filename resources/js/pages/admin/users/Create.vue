@@ -28,12 +28,15 @@ defineOptions({
     },
 });
 
+// Default to the least-privileged role so a hurried submit never mints an admin.
+const defaultRole = props.roles.includes('operator') ? 'operator' : (props.roles[0] ?? '');
+
 const form = useForm({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
-    role: props.roles[0] ?? '',
+    role: defaultRole,
 });
 
 function submit(): void {

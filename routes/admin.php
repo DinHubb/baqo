@@ -15,6 +15,7 @@ Route::middleware(['auth', 'verified'])
             ->name('dashboard');
 
         Route::resource('users', UserController::class)
+            ->except('show')
             ->middleware('can:'.Permission::ManageUsers->value);
 
         Route::get('m/{section}', [PageController::class, 'show'])->name('page');

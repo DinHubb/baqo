@@ -4,6 +4,7 @@ use App\Enums\Role as RoleEnum;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -73,6 +74,27 @@ it('forbids changing your own role', function () {
         'email' => $admin->email,
         'role' => RoleEnum::Operator->value,
     ])->assertForbidden();
+});
+
+it('has no user show route and does not 500 on a show request', function () {
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+
+    // The resource omits `show`; GET on the member URI is a graceful 405, never a 500.
+    $this->actingAs(adminUser())->get('/admin/users/'.$user->id)->assertMethodNotAllowed();
+});
+
+it('eager loads roles for the users list without an N+1', function () {
+    User::factory()->count(5)->withRole(RoleEnum::Operator)->create();
+    $admin = adminUser();
+
+    DB::enableQueryLog();
+    $this->actingAs($admin)->get(route('admin.users.index'))->assertOk();
+    $roleQueries = collect(DB::getQueryLog())
+        ->filter(fn (array $query): bool => str_contains($query['query'], 'model_has_roles'))
+        ->count();
+    DB::disableQueryLog();
+
+    expect($roleQueries)->toBeLessThanOrEqual(2);
 });
 
 it('deletes another user', function () {
