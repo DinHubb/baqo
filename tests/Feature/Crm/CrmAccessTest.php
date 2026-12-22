@@ -10,35 +10,35 @@ uses(RefreshDatabase::class);
 beforeEach(fn () => $this->seed(RolePermissionSeeder::class));
 
 it('redirects guests from the admin dashboard', function () {
-    $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+    $this->get(route('crm.dashboard'))->assertRedirect(route('login'));
 });
 
 it('forbids a user without the dashboard permission', function () {
     $user = User::factory()->create();
 
-    $this->actingAs($user)->get(route('admin.dashboard'))->assertForbidden();
+    $this->actingAs($user)->get(route('crm.dashboard'))->assertForbidden();
 });
 
 it('allows an admin to open the dashboard', function () {
     $admin = User::factory()->withRole(RoleEnum::Admin)->create();
 
-    $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+    $this->actingAs($admin)->get(route('crm.dashboard'))->assertOk();
 });
 
 it('forbids an operator from a reports placeholder', function () {
     $operator = User::factory()->withRole(RoleEnum::Operator)->create();
 
-    $this->actingAs($operator)->get(route('admin.page', 'reports'))->assertForbidden();
+    $this->actingAs($operator)->get(route('crm.page', 'reports'))->assertForbidden();
 });
 
 it('shows a placeholder the operator may view', function () {
     $operator = User::factory()->withRole(RoleEnum::Operator)->create();
 
-    $this->actingAs($operator)->get(route('admin.page', 'applications'))->assertOk();
+    $this->actingAs($operator)->get(route('crm.page', 'applications'))->assertOk();
 });
 
 it('404s an unknown placeholder section', function () {
     $admin = User::factory()->withRole(RoleEnum::Admin)->create();
 
-    $this->actingAs($admin)->get(route('admin.page', 'nope'))->assertNotFound();
+    $this->actingAs($admin)->get(route('crm.page', 'nope'))->assertNotFound();
 });

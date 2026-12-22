@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Crm;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreUserRequest;
-use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Http\Requests\Crm\StoreUserRequest;
+use App\Http\Requests\Crm\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,7 +41,7 @@ class UserController extends Controller
                 'created_at' => $user->created_at?->toDateString(),
             ]);
 
-        return Inertia::render('admin/users/Index', [
+        return Inertia::render('crm/users/Index', [
             'users' => $users,
             'filters' => ['search' => $search],
         ]);
@@ -52,7 +52,7 @@ class UserController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('admin/users/Create', [
+        return Inertia::render('crm/users/Create', [
             'roles' => Role::values(),
         ]);
     }
@@ -75,7 +75,7 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Пользователь создан.')]);
 
-        return to_route('admin.users.index');
+        return to_route('crm.users.index');
     }
 
     /**
@@ -83,7 +83,7 @@ class UserController extends Controller
      */
     public function edit(User $user): Response
     {
-        return Inertia::render('admin/users/Edit', [
+        return Inertia::render('crm/users/Edit', [
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -117,7 +117,7 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Пользователь обновлён.')]);
 
-        return to_route('admin.users.index');
+        return to_route('crm.users.index');
     }
 
     /**
@@ -131,6 +131,6 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Пользователь удалён.')]);
 
-        return to_route('admin.users.index');
+        return to_route('crm.users.index');
     }
 }

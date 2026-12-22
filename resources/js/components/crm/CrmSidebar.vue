@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import AppLogo from '@/components/AppLogo.vue';
-import AdminNavMain from '@/components/admin/AdminNavMain.vue';
+import CrmNavMain from '@/components/crm/CrmNavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
     Sidebar,
@@ -12,10 +12,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useAdminNav } from '@/composables/useAdminNav';
-import { dashboard } from '@/routes/admin';
+import { useCrmNav } from '@/composables/useCrmNav';
+import { dashboard } from '@/routes/crm';
 
-const { visibleGroups } = useAdminNav();
+const { visibleGroups } = useCrmNav();
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const { visibleGroups } = useAdminNav();
         </SidebarHeader>
 
         <SidebarContent>
-            <AdminNavMain :groups="visibleGroups" />
+            <CrmNavMain :groups="visibleGroups" />
         </SidebarContent>
 
         <SidebarFooter>

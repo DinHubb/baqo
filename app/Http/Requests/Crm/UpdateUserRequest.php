@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Admin;
+namespace App\Http\Requests\Crm;
 
 use App\Enums\Role;
 use App\Models\User;

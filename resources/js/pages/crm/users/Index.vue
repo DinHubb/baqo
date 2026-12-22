@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { roleLabel } from '@/lib/roles';
-import { create, destroy, edit, index } from '@/routes/admin/users';
+import { create, destroy, edit, index } from '@/routes/crm/users';
 
 type UserRow = {
     id: number;

@@ -13,14 +13,14 @@ export type NavItem = {
     isActive?: boolean;
 };
 
-export type AdminNavItem = {
+export type CrmNavItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     permission?: string;
 };
 
-export type AdminNavGroup = {
+export type CrmNavGroup = {
     label: string;
-    items: AdminNavItem[];
+    items: CrmNavItem[];
 };

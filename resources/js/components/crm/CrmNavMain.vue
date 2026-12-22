@@ -8,10 +8,10 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import type { AdminNavGroup } from '@/types';
+import type { CrmNavGroup } from '@/types';
 
 defineProps<{
-    groups: AdminNavGroup[];
+    groups: CrmNavGroup[];
 }>();
 
 const { isCurrentUrl } = useCurrentUrl();

@@ -1,14 +1,14 @@
 <?php
 
 use App\Enums\Permission;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\PageController;
-use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Crm\DashboardController;
+use App\Http\Controllers\Crm\PageController;
+use App\Http\Controllers\Crm\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])
-    ->prefix('admin')
-    ->name('admin.')
+    ->prefix('crm')
+    ->name('crm.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])
             ->middleware('can:'.Permission::ViewDashboard->value)

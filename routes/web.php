@@ -24,5 +24,5 @@ Route::middleware(SetLocale::class.':ru')->group(fn () => $sitePages());
 
 Route::middleware(SetLocale::class.':tg')->prefix('tg')->name('tg.')->group(fn () => $sitePages());
 
-require __DIR__.'/admin.php';
+require __DIR__.'/crm.php';
 require __DIR__.'/settings.php';

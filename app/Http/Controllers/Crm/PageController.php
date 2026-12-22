@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Crm;
 
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
@@ -40,7 +40,7 @@ class PageController extends Controller
 
         abort_unless($request->user()->can($permission->value), 403);
 
-        return Inertia::render('admin/Placeholder', [
+        return Inertia::render('crm/Placeholder', [
             'title' => $title,
         ]);
     }

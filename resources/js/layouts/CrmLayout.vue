@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AdminSidebar from '@/components/admin/AdminSidebar.vue';
+import CrmSidebar from '@/components/crm/CrmSidebar.vue';
 import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
@@ -18,7 +18,7 @@ withDefaults(
 
 <template>
     <AppShell variant="sidebar">
-        <AdminSidebar />
+        <CrmSidebar />
         <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />

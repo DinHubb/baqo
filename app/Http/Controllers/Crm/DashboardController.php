@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Crm;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
@@ -15,7 +15,7 @@ class DashboardController extends Controller
      */
     public function index(): Response
     {
-        return Inertia::render('admin/Dashboard', [
+        return Inertia::render('crm/Dashboard', [
             'stats' => [
                 'users' => User::count(),
                 'roles' => collect(Role::cases())

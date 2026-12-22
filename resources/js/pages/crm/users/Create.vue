@@ -13,7 +13,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { roleLabel } from '@/lib/roles';
-import { index, store } from '@/routes/admin/users';
+import { index, store } from '@/routes/crm/users';
 
 const props = defineProps<{
     roles: string[];

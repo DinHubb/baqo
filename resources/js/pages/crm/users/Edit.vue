@@ -13,7 +13,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { roleLabel } from '@/lib/roles';
-import { index, update } from '@/routes/admin/users';
+import { index, update } from '@/routes/crm/users';
 
 type EditUser = {
     id: number;

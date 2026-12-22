@@ -15,18 +15,18 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import { useAuth } from '@/composables/useAuth';
-import { dashboard, page } from '@/routes/admin';
-import { index as usersIndex } from '@/routes/admin/users';
-import type { AdminNavGroup } from '@/types';
+import { dashboard, page } from '@/routes/crm';
+import { index as usersIndex } from '@/routes/crm/users';
+import type { CrmNavGroup } from '@/types';
 
 /**
  * Admin navigation grouped by area, filtered to what the current user may see.
  * Items without a `permission` are always visible; empty groups are dropped.
  */
-export function useAdminNav() {
+export function useCrmNav() {
     const { can } = useAuth();
 
-    const groups: AdminNavGroup[] = [
+    const groups: CrmNavGroup[] = [
         {
             label: 'Основное',
             items: [
@@ -72,7 +72,7 @@ export function useAdminNav() {
         },
     ];
 
-    const visibleGroups = computed<AdminNavGroup[]>(() =>
+    const visibleGroups = computed<CrmNavGroup[]>(() =>
         groups
             .map((group) => ({
                 ...group,

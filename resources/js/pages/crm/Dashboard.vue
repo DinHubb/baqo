@@ -9,7 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { dashboard } from '@/routes/admin';
+import { dashboard } from '@/routes/crm';
 
 type RoleStat = { name: string; count: number };
 
