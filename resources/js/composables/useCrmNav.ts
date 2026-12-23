@@ -19,6 +19,7 @@ import { useAuth } from '@/composables/useAuth';
 import { dashboard, page } from '@/routes/crm';
 import { index as applicationsIndex } from '@/routes/crm/applications';
 import { index as auditIndex } from '@/routes/crm/audit';
+import { index as feedbackIndex } from '@/routes/crm/feedback';
 import { index as prayerTimesIndex } from '@/routes/crm/prayer-times';
 import { index as usersIndex } from '@/routes/crm/users';
 import type { CrmNavGroup } from '@/types';
@@ -43,7 +44,7 @@ export function useCrmNav() {
             items: [
                 { title: 'Диспетчерская', href: page('dispatch'), icon: Headphones, permission: 'view dispatch' },
                 { title: 'Груз 200', href: page('cargo200'), icon: Truck, permission: 'view cargo200' },
-                { title: 'Обратная связь', href: page('feedback'), icon: MessageSquare, permission: 'view feedback' },
+                { title: 'Обратная связь', href: feedbackIndex(), icon: MessageSquare, permission: 'view feedback' },
             ],
         },
         {

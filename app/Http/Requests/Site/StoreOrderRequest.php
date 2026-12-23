@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Site;
 
+use App\Concerns\PhoneValidationRules;
 use App\Enums\AgeGroup;
 use App\Enums\Gender;
 use App\Enums\PickupLocation;
@@ -20,6 +21,8 @@ use Illuminate\Validation\Validator;
 
 class StoreOrderRequest extends FormRequest
 {
+    use PhoneValidationRules;
+
     /**
      * @var array{janaza_at: mixed, janaza_prayer: mixed}|null
      */
@@ -58,7 +61,7 @@ class StoreOrderRequest extends FormRequest
             'extras.*' => ['string', 'distinct', $this->offered('extras')],
             'wishes' => ['nullable', 'string', 'max:2000'],
             'contact_name' => ['required', 'string', 'min:2', 'max:255'],
-            'contact_phone' => ['required', 'string', 'regex:/^\+?[\d\s()-]{7,25}$/'],
+            'contact_phone' => $this->phoneRules(),
             'contact_relation' => ['nullable', 'string', 'max:100'],
         ];
     }

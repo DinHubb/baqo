@@ -18,7 +18,6 @@ class PageController extends Controller
     private const SECTIONS = [
         'dispatch' => ['Диспетчерская', Permission::ViewDispatch],
         'cargo200' => ['Груз 200', Permission::ViewCargo200],
-        'feedback' => ['Обратная связь', Permission::ViewFeedback],
         'brigades' => ['Бригады и персонал', Permission::ViewBrigades],
         'suppliers' => ['Поставщики', Permission::ViewSuppliers],
         'rent' => ['Аренда', Permission::ViewRent],

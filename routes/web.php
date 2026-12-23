@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Site\ApplicationController;
+use App\Http\Controllers\Site\CallbackController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\OrderController;
 use App\Http\Middleware\SetLocale;
@@ -20,6 +21,7 @@ $sitePages = function (): void {
     Route::post('order', [OrderController::class, 'store'])->middleware('throttle:orders')->name('order.store');
     Route::get('order/done/{application:public_id}', [OrderController::class, 'done'])->name('order.done');
     Route::get('status/{application:public_id}', [ApplicationController::class, 'status'])->name('status');
+    Route::post('callback', [CallbackController::class, 'store'])->middleware('throttle:callbacks')->name('callback.store');
     Route::get('rate/{id}', fn (string $id) => inertia('site/Rate', ['id' => $id]))->name('rate');
     Route::get('j/{application:share_id}', [ApplicationController::class, 'share'])->name('share');
 };

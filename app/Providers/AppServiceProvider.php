@@ -31,13 +31,15 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Mobile operators put many people behind one address, so the order limit is generous.
+     * Mobile operators put many people behind one address, so the limits of the public forms are generous.
      */
     protected function configureRateLimiting(): void
     {
-        RateLimiter::for('orders', fn (Request $request): Limit => Limit::perHour(20)
-            ->by($request->ip())
-            ->response(fn () => back()->withErrors(['limit' => __('Too many applications. Please call us.')])));
+        foreach (['orders', 'callbacks'] as $form) {
+            RateLimiter::for($form, fn (Request $request): Limit => Limit::perHour(20)
+                ->by($request->ip())
+                ->response(fn () => back()->withErrors(['limit' => __('Too many applications. Please call us.')])));
+        }
     }
 
     /**

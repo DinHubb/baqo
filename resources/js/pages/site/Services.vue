@@ -13,7 +13,11 @@ import { useLocale } from '@/composables/useLocale';
 import { carePlans, marakaItems, sadaqaItems } from '@/data/services';
 import type { ServiceItem } from '@/data/services';
 
-type Feature = { icon: ServiceItem['icon']; title: string; description: string };
+type Feature = {
+    icon: ServiceItem['icon'];
+    title: string;
+    description: string;
+};
 
 const { t, l, localePath, price } = useLocale();
 
@@ -81,6 +85,7 @@ const sadaqa = computed(() => toFeatures(sadaqaItems));
         >
             <template #links>
                 <CallbackDialog
+                    topic="maraka"
                     :title="t('services.marakaTitle')"
                     :description="t('services.marakaModal')"
                     :label="t('services.marakaButton')"
@@ -104,6 +109,7 @@ const sadaqa = computed(() => toFeatures(sadaqaItems));
         >
             <template #links>
                 <CallbackDialog
+                    topic="sadaqa"
                     :title="t('services.sadaqaTitle')"
                     :description="t('services.sadaqaModal')"
                     :label="t('services.sadaqaButton')"
@@ -130,7 +136,9 @@ const sadaqa = computed(() => toFeatures(sadaqaItems));
                     >
                         {{ t('services.khotiraTitle') }}
                     </h2>
-                    <p class="max-w-2xl text-lg text-balance text-muted-foreground">
+                    <p
+                        class="max-w-2xl text-lg text-balance text-muted-foreground"
+                    >
                         {{ t('services.khotiraDescription') }}
                     </p>
                     <div class="flex flex-wrap justify-center gap-3">

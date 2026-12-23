@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useForm } from '@inertiajs/vue3';
 import { ArrowRight, Phone } from '@lucide/vue';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -14,25 +15,38 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLocale } from '@/composables/useLocale';
+import { contacts } from '@/data/site';
 
 const props = defineProps<{
+    /** Tells staff what the call is about. */
+    topic: 'maraka' | 'sadaqa';
     title: string;
     description?: string;
     label?: string;
 }>();
 
-const { t } = useLocale();
+const { t, localePath } = useLocale();
 const open = ref(false);
-const name = ref('');
-const phone = ref('');
+const form = useForm({ topic: props.topic, name: '', phone: '' });
 
 function send(): void {
-    open.value = false;
-    toast.success(t('callback.sentTitle'), {
-        description: t('callback.sentText', { phone: phone.value }),
+    form.post(localePath('/callback'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            open.value = false;
+            toast.success(t('callback.sentTitle'), {
+                description: t('callback.sentText', { phone: form.phone }),
+            });
+            form.reset();
+        },
+        onError: (errors) => {
+            toast.error(t('order.errorTitle'), {
+                description: errors.limit
+                    ? t('order.errorLimit', { phone: contacts.shortPhone })
+                    : t('order.errorPhone'),
+            });
+        },
     });
-    name.value = '';
-    phone.value = '';
 }
 </script>
 
@@ -56,7 +70,8 @@ function send(): void {
                     <Label for="callback-name">{{ t('callback.name') }}</Label>
                     <Input
                         id="callback-name"
-                        v-model="name"
+                        v-model="form.name"
+                        maxlength="255"
                         :placeholder="t('callback.namePlaceholder')"
                     />
                 </div>
@@ -70,7 +85,7 @@ function send(): void {
                         />
                         <Input
                             id="callback-phone"
-                            v-model="phone"
+                            v-model="form.phone"
                             type="tel"
                             placeholder="+992 ..."
                             class="pl-9"
@@ -78,7 +93,7 @@ function send(): void {
                         />
                     </div>
                 </div>
-                <Button type="submit" size="lg">
+                <Button type="submit" size="lg" :disabled="form.processing">
                     {{ t('callback.submit') }}
                 </Button>
             </form>

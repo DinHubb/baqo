@@ -5,6 +5,7 @@ use App\Http\Controllers\Crm\ApplicationController;
 use App\Http\Controllers\Crm\ApplicationStatusController;
 use App\Http\Controllers\Crm\AuditController;
 use App\Http\Controllers\Crm\DashboardController;
+use App\Http\Controllers\Crm\FeedbackController;
 use App\Http\Controllers\Crm\PageController;
 use App\Http\Controllers\Crm\PrayerTimeController;
 use App\Http\Controllers\Crm\UserController;
@@ -30,6 +31,15 @@ Route::middleware(['auth'])
             ->group(function () {
                 Route::put('/', 'update')->name('update')->middleware('can:'.Permission::ManageApplications->value);
                 Route::delete('/', 'destroy')->name('destroy')->middleware('can:revert,application');
+            });
+
+        Route::controller(FeedbackController::class)
+            ->prefix('feedback')
+            ->name('feedback.')
+            ->middleware('can:'.Permission::ViewFeedback->value)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::put('{callback}', 'update')->name('update');
             });
 
         Route::resource('users', UserController::class)

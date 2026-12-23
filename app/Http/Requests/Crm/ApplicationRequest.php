@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Crm;
 
+use App\Concerns\PhoneValidationRules;
 use App\Enums\AgeGroup;
 use App\Enums\Gender;
 use App\Enums\JanazaPrayer;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Rule;
  */
 class ApplicationRequest extends FormRequest
 {
+    use PhoneValidationRules;
+
     /**
      * Access is enforced by the route's `can` middleware.
      */
@@ -34,7 +37,7 @@ class ApplicationRequest extends FormRequest
     {
         return [
             'contact_name' => ['required', 'string', 'min:2', 'max:255'],
-            'contact_phone' => ['required', 'string', 'regex:/^\+?[\d\s()-]{7,25}$/'],
+            'contact_phone' => $this->phoneRules(),
             'contact_relation' => ['nullable', 'string', 'max:100'],
             'deceased_name' => ['nullable', 'string', 'max:255'],
             'gender' => ['required', Rule::enum(Gender::class)],
