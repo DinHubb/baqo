@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -46,5 +47,14 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Whether removing this user would leave the CRM without an administrator.
+     */
+    public function isLastAdmin(): bool
+    {
+        return $this->hasRole(Role::Admin->value)
+            && self::role(Role::Admin->value)->whereKeyNot($this->getKey())->doesntExist();
     }
 }

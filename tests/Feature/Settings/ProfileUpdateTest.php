@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -105,4 +107,38 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('the last admin cannot delete their account', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $admin = User::factory()->withRole(Role::Admin)->create();
+    User::factory()->withRole(Role::Operator)->create();
+
+    $response = $this
+        ->actingAs($admin)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), [
+            'password' => 'password',
+        ]);
+
+    $response
+        ->assertSessionHasErrors('account')
+        ->assertRedirect(route('profile.edit'));
+
+    $this->assertModelExists($admin);
+});
+
+test('an admin can delete their account while another admin remains', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $admin = User::factory()->withRole(Role::Admin)->create();
+    User::factory()->withRole(Role::Admin)->create();
+
+    $this
+        ->actingAs($admin)
+        ->delete(route('profile.destroy'), [
+            'password' => 'password',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertModelMissing($admin);
 });
