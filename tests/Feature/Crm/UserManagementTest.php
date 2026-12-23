@@ -34,14 +34,15 @@ it('shows the create form with the available roles', function () {
             ->where('roles', ['admin', 'moderator', 'operator']));
 });
 
-it('shows the edit form with the available roles', function () {
+it('gives the users list the data the edit dialog needs', function () {
     $user = User::factory()->withRole(RoleEnum::Operator)->create();
 
-    $this->actingAs(adminUser())->get(route('crm.users.edit', $user))
+    $this->actingAs(adminUser())->get(route('crm.users.index', ['search' => $user->email]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('crm/users/Edit')
-            ->where('user.role', 'operator')
+            ->component('crm/users/Index')
+            ->where('users.data.0.id', $user->id)
+            ->where('users.data.0.role', 'operator')
             ->where('roles', ['admin', 'moderator', 'operator']));
 });
 
@@ -78,6 +79,17 @@ it('changes a user role on update', function () {
     ])->assertRedirect(route('crm.users.index'));
 
     expect($user->fresh()->hasRole('moderator'))->toBeTrue();
+});
+
+it('returns to the filtered list after an update', function () {
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+    $filteredList = route('crm.users.index', ['search' => 'example', 'page' => 2]);
+
+    $this->actingAs(adminUser())->from($filteredList)->patch(route('crm.users.update', $user), [
+        'name' => $user->name,
+        'email' => $user->email,
+        'role' => RoleEnum::Operator->value,
+    ])->assertRedirect($filteredList);
 });
 
 it('forbids deleting your own account', function () {

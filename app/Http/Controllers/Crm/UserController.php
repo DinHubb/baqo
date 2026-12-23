@@ -44,6 +44,7 @@ class UserController extends Controller
         return Inertia::render('crm/users/Index', [
             'users' => $users,
             'filters' => ['search' => $search],
+            'roles' => Role::values(),
         ]);
     }
 
@@ -79,22 +80,6 @@ class UserController extends Controller
     }
 
     /**
-     * Show the edit-user form.
-     */
-    public function edit(User $user): Response
-    {
-        return Inertia::render('crm/users/Edit', [
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->getRoleNames()->first(),
-            ],
-            'roles' => Role::values(),
-        ]);
-    }
-
-    /**
      * Update the given user.
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
@@ -117,7 +102,7 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Пользователь обновлён.')]);
 
-        return to_route('crm.users.index');
+        return redirect()->back(fallback: route('crm.users.index'));
     }
 
     /**

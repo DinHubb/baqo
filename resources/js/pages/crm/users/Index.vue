@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { watchDebounced } from '@vueuse/core';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
+import UserEditDialog from '@/components/crm/UserEditDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { roleLabel } from '@/lib/roles';
-import { create, destroy, edit, index } from '@/routes/crm/users';
+import { create, destroy, index } from '@/routes/crm/users';
 
 type UserRow = {
     id: number;
@@ -33,6 +34,7 @@ type Paginated = {
 const props = defineProps<{
     users: Paginated;
     filters: { search: string };
+    roles: string[];
 }>();
 
 defineOptions({
@@ -51,6 +53,7 @@ watchDebounced(
     { debounce: 300 },
 );
 
+const userToEdit = ref<UserRow | null>(null);
 const userToDelete = ref<UserRow | null>(null);
 
 function confirmDelete(): void {
@@ -109,10 +112,13 @@ function confirmDelete(): void {
                         <td class="px-4 py-3 text-muted-foreground">{{ user.created_at ?? '—' }}</td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-1">
-                                <Button variant="ghost" size="icon" as-child>
-                                    <Link :href="edit(user.id)" :aria-label="`Изменить ${user.name}`">
-                                        <Pencil class="size-4" />
-                                    </Link>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    :aria-label="`Изменить ${user.name}`"
+                                    @click="userToEdit = user"
+                                >
+                                    <Pencil class="size-4" />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -144,6 +150,8 @@ function confirmDelete(): void {
             </template>
         </div>
     </div>
+
+    <UserEditDialog v-model:user="userToEdit" :roles="roles" />
 
     <Dialog :open="userToDelete !== null" @update:open="(value) => { if (!value) userToDelete = null; }">
         <DialogContent>
