@@ -79,7 +79,42 @@ export interface JanazaSchedule {
         prayer: 'zuhr' | 'asr';
         at: string;
     }[];
-    reserve: { base: number; extra: number };
+    reserve: {
+        base: number;
+        extra: number;
+        high_floor: number;
+        remote_zones: string[];
+    };
+    farewell_minutes_before: number;
+}
+
+/** An application as its family sees it. */
+export interface PublicApplication {
+    id: string;
+    share_id: string;
+    number: string;
+    status: string;
+    stages: { status: string; reached_at: string | null }[];
+    package: Localized;
+    total: number;
+    janaza_at: string | null;
+    janaza_prayer: 'zuhr' | 'asr' | null;
+    mosque: Localized | null;
+}
+
+/** Time and place of the janaza for relatives. */
+export interface SharedApplication {
+    number: string;
+    is_confirmed: boolean;
+    deceased_name: string | null;
+    gender: 'male' | 'female';
+    farewell_at: string | null;
+    farewell_address: string | null;
+    janaza_at: string | null;
+    janaza_prayer: 'zuhr' | 'asr' | null;
+    mosque: Localized | null;
+    cemetery: Localized | null;
+    has_stream: boolean;
 }
 
 export const statusIcons = [

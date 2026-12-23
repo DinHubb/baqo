@@ -17,6 +17,16 @@ enum ApplicationStatus: string
     case Cancelled = 'cancelled';
 
     /**
+     * Stages shown to the family, from the coordinator's call to the burial.
+     *
+     * @return array<int, self>
+     */
+    public static function stages(): array
+    {
+        return [self::Accepted, self::GravePreparation, self::WashersOnSite, self::Farewell, self::AtMosque, self::Completed];
+    }
+
+    /**
      * The following stage, or null when the application is finished.
      */
     public function next(): ?self

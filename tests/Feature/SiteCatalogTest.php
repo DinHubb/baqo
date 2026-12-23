@@ -27,7 +27,7 @@ test('the order pages receive the whole catalogue', function (string $uri) {
         ->where('catalog.mosques.1.district', 'sino')
         ->where('catalog.mosques.1.offset', 10)
         ->where('catalog.cemeteries.2.zone', 'В'));
-})->with(['/order', '/order/done', '/tg/order']);
+})->with(['/order', '/tg/order']);
 
 test('inactive items are not offered on the site', function () {
     $this->seed(CatalogSeeder::class);

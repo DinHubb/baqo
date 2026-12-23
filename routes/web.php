@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\ApplicationController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\OrderController;
 use App\Http\Middleware\SetLocale;
@@ -16,10 +17,11 @@ $sitePages = function (): void {
     Route::get('knowledge/{slug}', fn (string $slug) => inertia('site/knowledge/Show', ['slug' => $slug]))
         ->name('knowledge.show');
     Route::get('order', [OrderController::class, 'create'])->name('order.create');
-    Route::get('order/done', [OrderController::class, 'done'])->name('order.done');
-    Route::get('status/{id}', fn (string $id) => inertia('site/Status', ['id' => $id]))->name('status');
+    Route::post('order', [OrderController::class, 'store'])->middleware('throttle:orders')->name('order.store');
+    Route::get('order/done/{application:public_id}', [OrderController::class, 'done'])->name('order.done');
+    Route::get('status/{application:public_id}', [ApplicationController::class, 'status'])->name('status');
     Route::get('rate/{id}', fn (string $id) => inertia('site/Rate', ['id' => $id]))->name('rate');
-    Route::get('j/{id}', fn (string $id) => inertia('site/Share', ['id' => $id]))->name('share');
+    Route::get('j/{application:share_id}', [ApplicationController::class, 'share'])->name('share');
 };
 
 Route::middleware(SetLocale::class.':ru')->group(fn () => $sitePages());

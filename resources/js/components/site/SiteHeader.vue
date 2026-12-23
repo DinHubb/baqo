@@ -26,6 +26,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAppearance } from '@/composables/useAppearance';
+import { useLastOrder } from '@/composables/useLastOrder';
 import { locales, useLocale } from '@/composables/useLocale';
 import { contacts } from '@/data/site';
 import { cn } from '@/lib/utils';
@@ -33,6 +34,7 @@ import { cn } from '@/lib/utils';
 const page = usePage();
 const { t, locale, localePath, switchLocalePath } = useLocale();
 const { resolvedAppearance, updateAppearance } = useAppearance();
+const lastOrder = useLastOrder();
 
 type NavLink = { label: string; href: string; active: boolean };
 
@@ -52,11 +54,15 @@ const nav = computed<NavLink[]>(() => [
         href: localePath('/knowledge'),
         active: isActive('/knowledge'),
     },
-    {
-        label: t('nav.status'),
-        href: localePath('/status/A-1024'),
-        active: isActive('/status'),
-    },
+    ...(lastOrder.value
+        ? [
+              {
+                  label: t('nav.status'),
+                  href: localePath(`/status/${lastOrder.value}`),
+                  active: isActive('/status'),
+              },
+          ]
+        : []),
     {
         label: t('nav.khotira'),
         href: localePath('/khotira'),

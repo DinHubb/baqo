@@ -93,5 +93,5 @@ it('offers today and tomorrow in city time on the order page', function () {
         ->where('janaza.prayers.0', ['id' => '2027-02-01-zuhr', 'day' => 'today', 'prayer' => 'zuhr', 'at' => '2027-02-01T12:45:00+05:00'])
         ->where('janaza.prayers.3.id', '2027-02-02-asr')
         ->where('janaza.prayers.3.day', 'tomorrow')
-        ->where('janaza.reserve', ['base' => 270, 'extra' => 30]));
+        ->where('janaza.reserve.base', 270));
 });

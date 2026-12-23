@@ -11,11 +11,13 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { useLastOrder } from '@/composables/useLastOrder';
 import { useLocale } from '@/composables/useLocale';
 import { articles } from '@/data/knowledge';
 import { contacts } from '@/data/site';
 
 const { t, l, localePath } = useLocale();
+const lastOrder = useLastOrder();
 
 const columns = computed(() => [
     {
@@ -26,7 +28,14 @@ const columns = computed(() => [
                 label: t('footer.packagesPrices'),
                 href: localePath('/#packages'),
             },
-            { label: t('nav.status'), href: localePath('/status/A-1024') },
+            ...(lastOrder.value
+                ? [
+                      {
+                          label: t('nav.status'),
+                          href: localePath(`/status/${lastOrder.value}`),
+                      },
+                  ]
+                : []),
         ],
     },
     {

@@ -14,7 +14,7 @@ import {
     Share2,
     Wallet,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import FeatureItem from '@/components/site/FeatureItem.vue';
 import PageHero from '@/components/site/PageHero.vue';
 import PageSection from '@/components/site/PageSection.vue';
@@ -22,16 +22,40 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useLastOrder } from '@/composables/useLastOrder';
 import { useLocale } from '@/composables/useLocale';
 import { useOrder } from '@/composables/useOrder';
 import { contacts, firstSteps } from '@/data/site';
-import { formatTime } from '@/lib/format';
+import type { PublicApplication } from '@/data/site';
+import { formatDate, formatTime } from '@/lib/format';
+
+const props = defineProps<{
+    application: PublicApplication;
+}>();
 
 const { t, l, content, localePath, price } = useLocale();
 
-const { orderId, form, selectedPackage, selectedSlot, selectedMosque, total } =
-    useOrder();
-const id = computed(() => orderId.value ?? 'A-1024');
+const { form } = useOrder();
+const lastOrder = useLastOrder();
+
+onMounted(() => (lastOrder.value = props.application.id));
+
+const janaza = computed(() => {
+    const { janaza_at, janaza_prayer } = props.application;
+
+    if (!janaza_at || !janaza_prayer) {
+        return null;
+    }
+
+    const date = new Date(janaza_at);
+
+    return t('done.janaza', {
+        day: formatDate(date),
+        prayer: t(`common.${janaza_prayer}`).toLowerCase(),
+        time: formatTime(date),
+    });
+});
+
 const done = ref<string[]>([]);
 
 const checklist = computed(() =>
@@ -60,7 +84,7 @@ const payments = computed(() =>
         <Head :title="t('done.metaTitle')" />
 
         <PageHero
-            :headline="t('done.headline', { id })"
+            :headline="t('done.headline', { id: application.number })"
             :title="t('done.title')"
             :description="
                 t('done.description', {
@@ -70,7 +94,7 @@ const payments = computed(() =>
         >
             <template #links>
                 <Button size="lg" as-child>
-                    <Link :href="localePath(`/status/${id}`)">
+                    <Link :href="localePath(`/status/${application.id}`)">
                         <ListChecks />
                         {{ t('done.status') }}
                     </Link>
@@ -121,36 +145,27 @@ const payments = computed(() =>
                 <CardContent class="flex flex-col items-start gap-6">
                     <div class="flex flex-col gap-4">
                         <FeatureItem
-                            v-if="selectedPackage"
                             :icon="Package"
                             :title="
                                 t('order.packageName', {
-                                    name: l(selectedPackage.title),
+                                    name: l(application.package),
                                 })
                             "
                             :description="
-                                t('done.totalAfter', { total: price(total) })
+                                t('done.totalAfter', {
+                                    total: price(application.total),
+                                })
                             "
                         />
                         <FeatureItem
-                            v-if="selectedSlot"
+                            v-if="janaza"
                             :icon="Clock"
-                            :title="
-                                t('done.janaza', {
-                                    day: t(
-                                        `common.${selectedSlot.day}`,
-                                    ).toLowerCase(),
-                                    prayer: t(
-                                        `common.${selectedSlot.prayer}`,
-                                    ).toLowerCase(),
-                                    time: formatTime(selectedSlot.janaza),
-                                })
-                            "
-                            :description="l(selectedMosque?.name)"
+                            :title="janaza"
+                            :description="l(application.mosque)"
                         />
                     </div>
                     <Button variant="outline" as-child>
-                        <Link :href="localePath(`/j/${id}`)">
+                        <Link :href="localePath(`/j/${application.share_id}`)">
                             <Share2 />
                             {{ t('done.shareLink') }}
                         </Link>

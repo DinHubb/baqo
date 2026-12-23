@@ -20,6 +20,7 @@ const fieldLabels: Record<string, string> = {
     contact_name: 'Контактное лицо',
     contact_phone: 'Телефон',
     contact_relation: 'Кем приходится',
+    deceased_name: 'Имя покойного',
     gender: 'Пол',
     age_group: 'Возраст',
     died_on: 'Дата смерти',

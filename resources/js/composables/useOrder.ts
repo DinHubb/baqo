@@ -1,5 +1,6 @@
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { useLocale } from '@/composables/useLocale';
 import type { Catalog, JanazaSchedule, PackageId } from '@/data/site';
 
 export interface OrderForm {
@@ -34,31 +35,34 @@ export interface JanazaSlot {
     available: boolean;
 }
 
-// Состояние заявки живёт на уровне модуля и сохраняется между Inertia-переходами
-const form = ref<OrderForm>({
-    gender: 'male',
-    age: 'adult',
-    location: 'home',
-    address: '',
-    point: undefined,
-    floor: 1,
-    lift: true,
-    deathDay: 'today',
-    deathTime: '',
-    slot: undefined,
-    district: 'sino',
-    mosque: undefined,
-    cemetery: undefined,
-    hasPlot: false,
-    packageId: 'komil',
-    extras: [],
-    wishes: '',
-    contactName: '',
-    contactPhone: '',
-    contactRelation: '',
-});
+function emptyForm(): OrderForm {
+    return {
+        gender: 'male',
+        age: 'adult',
+        location: 'home',
+        address: '',
+        point: undefined,
+        floor: 1,
+        lift: true,
+        deathDay: 'today',
+        deathTime: '',
+        slot: undefined,
+        district: 'sino',
+        mosque: undefined,
+        cemetery: undefined,
+        hasPlot: false,
+        packageId: 'komil',
+        extras: [],
+        wishes: '',
+        contactName: '',
+        contactPhone: '',
+        contactRelation: '',
+    };
+}
 
-const orderId = ref<string | null>(null);
+// Состояние заявки живёт на уровне модуля и сохраняется между Inertia-переходами
+const form = ref<OrderForm>(emptyForm());
+const submitting = ref(false);
 
 /** Used while leaving the order pages, when the next page has no catalogue. */
 const emptyCatalog: Catalog = {
@@ -71,13 +75,15 @@ const emptyCatalog: Catalog = {
 
 const emptyJanaza: JanazaSchedule = {
     prayers: [],
-    reserve: { base: 0, extra: 0 },
+    reserve: { base: 0, extra: 0, high_floor: 0, remote_zones: [] },
+    farewell_minutes_before: 0,
 };
 
 export function useOrder() {
     const page = usePage<{ catalog?: Catalog; janaza?: JanazaSchedule }>();
     const catalog = computed(() => page.props.catalog ?? emptyCatalog);
     const janaza = computed(() => page.props.janaza ?? emptyJanaza);
+    const { localePath } = useLocale();
 
     const selectedPackage = computed(() =>
         catalog.value.packages.find((p) => p.id === form.value.packageId),
@@ -103,13 +109,16 @@ export function useOrder() {
             paidExtras.value.reduce((sum, e) => sum + e.price, 0),
     );
 
-    // Движок слотов (упрощённо): запас 4ч30 + 30 мин для зоны В или высотного выноса без лифта
+    // Подсказка для формы; окончательно окно проверяет сервер (JanazaSchedule)
     const reserve = computed(() => {
-        const highNoLift = form.value.floor >= 5 && !form.value.lift;
-        const zoneC = selectedCemetery.value?.zone === 'В';
+        const { high_floor, remote_zones } = janaza.value.reserve;
+        const highNoLift = form.value.floor >= high_floor && !form.value.lift;
+        const remote = remote_zones.includes(
+            selectedCemetery.value?.zone ?? '',
+        );
         return (
             janaza.value.reserve.base +
-            (highNoLift || zoneC ? janaza.value.reserve.extra : 0)
+            (highNoLift || remote ? janaza.value.reserve.extra : 0)
         );
     });
 
@@ -125,7 +134,10 @@ export function useOrder() {
                 day,
                 prayer,
                 janaza: time,
-                vidolash: new Date(time.getTime() - 60 * 60 * 1000),
+                vidolash: new Date(
+                    time.getTime() -
+                        janaza.value.farewell_minutes_before * 60 * 1000,
+                ),
                 available:
                     (time.getTime() - now.getTime()) / 60000 >= reserve.value,
             };
@@ -136,15 +148,65 @@ export function useOrder() {
         slots.value.find((s) => s.id === form.value.slot),
     );
 
-    function submit() {
-        orderId.value = `A-${Math.floor(1000 + Math.random() * 9000)}`;
-        return orderId.value;
+    function submit(onError: (errors: Record<string, string>) => void): void {
+        const {
+            age,
+            location,
+            point,
+            lift,
+            deathDay,
+            deathTime,
+            packageId,
+            hasPlot,
+            contactName,
+            contactPhone,
+            contactRelation,
+        } = form.value;
+
+        router.post(
+            localePath('/order'),
+            {
+                gender: form.value.gender,
+                age_group: age,
+                pickup_location: location,
+                address: form.value.address,
+                latitude: point?.lat ?? null,
+                longitude: point?.lon ?? null,
+                floor: form.value.floor,
+                has_lift: lift,
+                death_day: deathDay,
+                died_at_time: deathTime || null,
+                slot: form.value.slot ?? null,
+                mosque: form.value.mosque ?? null,
+                cemetery: form.value.cemetery ?? null,
+                has_plot: hasPlot,
+                package: packageId,
+                extras: form.value.extras,
+                wishes: form.value.wishes,
+                contact_name: contactName,
+                contact_phone: contactPhone,
+                contact_relation: contactRelation,
+            },
+            {
+                onStart: () => (submitting.value = true),
+                onFinish: () => (submitting.value = false),
+                onError,
+                onSuccess: () => {
+                    form.value = {
+                        ...emptyForm(),
+                        contactName,
+                        contactPhone,
+                        contactRelation,
+                    };
+                },
+            },
+        );
     }
 
     return {
         catalog,
         form,
-        orderId,
+        submitting,
         selectedPackage,
         selectedMosque,
         selectedCemetery,

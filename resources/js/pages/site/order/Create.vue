@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import type { LucideIcon } from '@lucide/vue';
 import {
     ArrowLeft,
     ArrowRight,
-    AudioLines,
     Building2,
     Check,
     ClipboardList,
@@ -18,14 +17,12 @@ import {
     LocateFixed,
     MapPin,
     MessageSquareHeart,
-    Mic,
     Package,
     Phone,
     Plus,
     Receipt,
     Send,
     ShieldCheck,
-    Square,
     UserRound,
 } from '@lucide/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -94,7 +91,7 @@ type OptionItem<T extends string = string> = {
     disabled?: boolean;
 };
 
-const { t, l, content, localePath, price, plusPrice } = useLocale();
+const { t, l, content, price, plusPrice } = useLocale();
 
 const {
     catalog,
@@ -107,6 +104,7 @@ const {
     selectedCemetery,
     paidExtras,
     total,
+    submitting,
     submit,
 } = useOrder();
 
@@ -290,17 +288,38 @@ function toggleExtra(id: string, checked: boolean): void {
         : form.value.extras.filter((extraId) => extraId !== id);
 }
 
-const recording = ref(false);
-const voiceNote = ref<string | null>(null);
+/** Which step holds the field the server rejected. */
+const errorSteps: Record<string, number> = {
+    slot: 1,
+    death_day: 1,
+    died_at_time: 1,
+    mosque: 2,
+    cemetery: 2,
+    has_plot: 2,
+    package: 3,
+    extras: 4,
+    wishes: 5,
+    contact_name: 6,
+    contact_phone: 6,
+    contact_relation: 6,
+};
 
-function toggleRecording(): void {
-    if (recording.value) {
-        recording.value = false;
-        voiceNote.value = '0:14';
-    } else {
-        recording.value = true;
-        voiceNote.value = null;
+function showErrors(errors: Record<string, string>): void {
+    const field = Object.keys(errors)[0]!.split('.')[0]!;
+
+    if (field !== 'limit') {
+        step.value = errorSteps[field] ?? 0;
     }
+
+    const texts: Record<string, string> = {
+        slot: t('order.errorSlot'),
+        contact_phone: t('order.errorPhone'),
+        limit: t('order.errorLimit', { phone: contacts.shortPhone }),
+    };
+
+    toast.error(t('order.errorTitle'), {
+        description: texts[field] ?? t('order.errorText'),
+    });
 }
 
 const canNext = computed(() => {
@@ -332,11 +351,7 @@ function next(): void {
     }
 
     if (isLast.value) {
-        const id = submit();
-        toast.success(t('order.sentTitle'), {
-            description: t('order.sentText', { id }),
-        });
-        router.visit(localePath('/order/done'));
+        submit(showErrors);
 
         return;
     }
@@ -959,30 +974,6 @@ function back(): void {
                                         "
                                     />
                                 </div>
-                                <div class="flex">
-                                    <Button
-                                        type="button"
-                                        size="lg"
-                                        :variant="
-                                            recording
-                                                ? 'destructive'
-                                                : 'secondary'
-                                        "
-                                        @click="toggleRecording"
-                                    >
-                                        <Square v-if="recording" />
-                                        <Mic v-else />
-                                        {{
-                                            recording
-                                                ? t('order.stopVoice')
-                                                : t('order.recordVoice')
-                                        }}
-                                    </Button>
-                                </div>
-                                <Badge v-if="voiceNote" variant="secondary">
-                                    <AudioLines />
-                                    {{ t('order.voiceNote', { d: voiceNote }) }}
-                                </Badge>
                             </template>
 
                             <!-- 7. Contact -->
@@ -1085,7 +1076,7 @@ function back(): void {
                                 type="button"
                                 size="lg"
                                 class="ms-auto"
-                                :disabled="!canNext"
+                                :disabled="!canNext || submitting"
                                 @click="next"
                             >
                                 {{

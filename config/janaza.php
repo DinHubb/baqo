@@ -17,12 +17,19 @@ return [
     'asr_shadow_factor' => 2,
 
     /*
-     * Minutes the crew needs before the janaza; the extra time is for the
+     * Minutes the crew needs before the janaza; the extra time is for a
      * remote cemetery zone or a high floor without a lift.
      */
     'reserve_minutes' => [
         'base' => 270,
         'extra' => 30,
+        'high_floor' => 5,
+        'remote_zones' => ['В'],
     ],
+
+    /*
+     * The farewell (vidolash) starts this many minutes before the janaza.
+     */
+    'farewell_minutes_before' => 60,
 
 ];

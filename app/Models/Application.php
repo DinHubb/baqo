@@ -25,10 +25,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * A family's request for a funeral. Status, prices and origin are set only by ApplicationService.
  *
  * @property int $id
- * @property string $public_id
+ * @property string $public_id Link for the family
+ * @property string $share_id Link for relatives
  * @property ApplicationStatus $status
  * @property ApplicationSource $source
  * @property int|null $created_by_id
+ * @property string|null $deceased_name
  * @property Gender $gender
  * @property AgeGroup $age_group
  * @property CarbonImmutable|null $died_on
@@ -60,7 +62,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read Cemetery|null $cemetery
  */
 #[Fillable([
-    'gender', 'age_group', 'died_on', 'died_at_time',
+    'deceased_name', 'gender', 'age_group', 'died_on', 'died_at_time',
     'pickup_location', 'address', 'latitude', 'longitude', 'floor', 'has_lift',
     'janaza_at', 'janaza_prayer', 'mosque_id', 'cemetery_id', 'has_plot',
     'package_id', 'wishes', 'contact_name', 'contact_phone', 'contact_relation',
@@ -71,12 +73,13 @@ class Application extends Model
     use HasFactory, LogsActivity;
 
     /**
-     * Public links use a random id: they reveal the address, so they must not be guessable.
+     * Public links use random ids: they reveal the address, so they must not be guessable.
      */
     protected static function booted(): void
     {
         static::creating(function (self $application): void {
             $application->public_id ??= Str::random(16);
+            $application->share_id ??= Str::random(16);
         });
     }
 
@@ -130,6 +133,20 @@ class Application extends Model
         return $this->hasMany(ApplicationStatusChange::class);
     }
 
+    public function farewellAt(): ?CarbonImmutable
+    {
+        return $this->janaza_at?->subMinutes(config('janaza.farewell_minutes_before'));
+    }
+
+    /**
+     * Whether the family gets this service, bought separately or included in the package.
+     */
+    public function hasExtra(string $slug): bool
+    {
+        return $this->extras->contains('slug', $slug)
+            || $this->package->includedExtras->contains('slug', $slug);
+    }
+
     /**
      * Status changes are logged by ApplicationService.
      */
@@ -138,7 +155,7 @@ class Application extends Model
         return LogOptions::defaults()
             ->logOnly([
                 'contact_name', 'contact_phone', 'contact_relation',
-                'gender', 'age_group', 'died_on', 'died_at_time',
+                'deceased_name', 'gender', 'age_group', 'died_on', 'died_at_time',
                 'pickup_location', 'address', 'floor', 'has_lift',
                 'janaza_at', 'janaza_prayer', 'mosque_name', 'cemetery_name', 'has_plot',
                 'package_name', 'total', 'wishes',

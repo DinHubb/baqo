@@ -1,66 +1,106 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, usePoll } from '@inertiajs/vue3';
 import { Info, Landmark, Phone, Receipt, Send, Share2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { toast } from 'vue-sonner';
 import LinkCard from '@/components/site/LinkCard.vue';
 import PageHeader from '@/components/site/PageHeader.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getInitials } from '@/composables/useInitials';
 import { useLocale } from '@/composables/useLocale';
-import { demoOrder } from '@/data/demo-order';
 import { contacts, statusIcons } from '@/data/site';
+import type { PublicApplication } from '@/data/site';
+import { formatDate, formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const props = defineProps<{
-    id: string;
+    application: PublicApplication;
 }>();
 
-const { t, l, content, localePath } = useLocale();
+const { t, l, content, localePath, price } = useLocale();
 
-const current = ref(2);
+usePoll(30_000, { only: ['application'] });
+
 const statusTexts =
     content<{ title: string; description: string }[]>('statuses');
 
+/** Index of the current stage; -1 before the coordinator's call or after a cancellation. */
+const current = computed(() =>
+    props.application.stages.findIndex(
+        (stage) => stage.status === props.application.status,
+    ),
+);
+
+function dateTime(value: string): string {
+    const date = new Date(value);
+
+    return `${formatDate(date)}, ${formatTime(date)}`;
+}
+
 const items = computed(() =>
-    statusTexts.value.map((status, index) => ({
-        ...status,
+    props.application.stages.map((stage, index) => ({
+        ...statusTexts.value[index]!,
         icon: statusIcons[index],
         done: index <= current.value,
-        date:
-            index <= current.value
-                ? t('status.doneAt', { time: demoOrder.statusTimes[index]! })
-                : t('status.expectedAt', {
-                      time: demoOrder.statusTimes[index]!,
-                  }),
+        date: stage.reached_at ? dateTime(stage.reached_at) : null,
     })),
 );
 
-const rahnamoName = computed(() => l(demoOrder.rahnamo.name));
+const notice = computed(() => {
+    if (props.application.status === 'new') {
+        return { title: t('status.newTitle'), text: t('status.newText') };
+    }
+
+    if (props.application.status === 'cancelled') {
+        return {
+            title: t('status.cancelledTitle'),
+            text: t('status.cancelledText', { phone: contacts.shortPhone }),
+        };
+    }
+
+    return null;
+});
+
+const janaza = computed(() =>
+    [
+        props.application.janaza_at && dateTime(props.application.janaza_at),
+        l(props.application.mosque),
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
+
+const isCancelled = computed(() => props.application.status === 'cancelled');
+const sharePath = computed(() =>
+    localePath(`/j/${props.application.share_id}`),
+);
 
 async function copyLink(): Promise<void> {
-    const url = `${window.location.origin}${localePath(`/j/${props.id}`)}`;
-    await navigator.clipboard?.writeText(url);
+    await navigator.clipboard?.writeText(
+        `${window.location.origin}${sharePath.value}`,
+    );
     toast(t('status.copiedTitle'), { description: t('status.copiedText') });
 }
 </script>
 
 <template>
     <div class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <Head :title="t('status.metaTitle', { id: props.id })" />
+        <Head :title="t('status.metaTitle', { id: application.number })" />
 
         <div class="grid gap-10 lg:grid-cols-10">
             <div class="lg:col-span-7">
                 <PageHeader
-                    :headline="t('status.headline', { id: props.id })"
+                    :headline="t('status.headline', { id: application.number })"
                     :title="t('status.title')"
                     :description="t('status.description')"
                 >
                     <template #links>
-                        <Button variant="outline" @click="copyLink">
+                        <Button
+                            v-if="!isCancelled"
+                            variant="outline"
+                            @click="copyLink"
+                        >
                             <Share2 />
                             {{ t('status.share') }}
                         </Button>
@@ -68,7 +108,13 @@ async function copyLink(): Promise<void> {
                 </PageHeader>
 
                 <div class="mt-8 flex flex-col gap-8">
-                    <Card>
+                    <Alert v-if="notice">
+                        <Info />
+                        <AlertTitle>{{ notice.title }}</AlertTitle>
+                        <AlertDescription>{{ notice.text }}</AlertDescription>
+                    </Alert>
+
+                    <Card v-if="!isCancelled">
                         <CardContent>
                             <ol class="flex flex-col">
                                 <li
@@ -87,8 +133,7 @@ async function copyLink(): Promise<void> {
                                             )
                                         "
                                     />
-                                    <button
-                                        type="button"
+                                    <span
                                         :class="
                                             cn(
                                                 'relative flex size-8 shrink-0 items-center justify-center rounded-full',
@@ -97,15 +142,15 @@ async function copyLink(): Promise<void> {
                                                     : 'bg-muted text-muted-foreground',
                                             )
                                         "
-                                        @click="current = index"
                                     >
                                         <component
                                             :is="item.icon"
                                             class="size-4"
                                         />
-                                    </button>
+                                    </span>
                                     <div class="pt-1">
                                         <p
+                                            v-if="item.date"
                                             class="text-xs text-muted-foreground"
                                         >
                                             {{ item.date }}
@@ -123,14 +168,6 @@ async function copyLink(): Promise<void> {
                             </ol>
                         </CardContent>
                     </Card>
-
-                    <Alert>
-                        <Info />
-                        <AlertTitle>{{ t('common.demo') }}</AlertTitle>
-                        <AlertDescription>{{
-                            t('status.demoText')
-                        }}</AlertDescription>
-                    </Alert>
                 </div>
             </div>
 
@@ -140,22 +177,12 @@ async function copyLink(): Promise<void> {
                         <CardTitle>{{ t('status.rahnamo') }}</CardTitle>
                     </CardHeader>
                     <CardContent class="flex flex-col gap-4">
-                        <div class="flex items-center gap-3">
-                            <Avatar class="size-10">
-                                <AvatarFallback>
-                                    {{ getInitials(rahnamoName) }}
-                                </AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p class="font-medium">{{ rahnamoName }}</p>
-                                <p class="text-sm text-muted-foreground">
-                                    {{ t('status.rahnamoRole') }}
-                                </p>
-                            </div>
-                        </div>
+                        <p class="text-sm text-muted-foreground">
+                            {{ t('status.rahnamoRole') }}
+                        </p>
                         <div class="flex gap-2">
                             <Button class="flex-1" as-child>
-                                <a :href="demoOrder.rahnamo.phoneHref">
+                                <a :href="contacts.phoneHref">
                                     <Phone />
                                     {{ t('common.call') }}
                                 </a>
@@ -175,14 +202,15 @@ async function copyLink(): Promise<void> {
                 </Card>
 
                 <LinkCard
+                    v-if="janaza && !isCancelled"
                     :title="t('status.janaza')"
-                    :description="l(demoOrder.janaza)"
+                    :description="janaza"
                     :icon="Landmark"
-                    :href="localePath(`/j/${props.id}`)"
+                    :href="sharePath"
                 />
                 <LinkCard
                     :title="t('status.bill')"
-                    :description="l(demoOrder.bill)"
+                    :description="`${t('order.packageName', { name: l(application.package) })} · ${price(application.total)}`"
                     :icon="Receipt"
                 />
             </aside>
