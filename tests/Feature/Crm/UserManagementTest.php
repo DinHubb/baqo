@@ -223,3 +223,26 @@ it('deletes another user', function () {
 
     expect(User::find($user->id))->toBeNull();
 });
+
+it('returns to the filtered list after a delete', function () {
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+    $filteredList = route('crm.users.index', ['search' => 'example', 'page' => 2]);
+
+    $this->actingAs(adminUser())->from($filteredList)->delete(route('crm.users.destroy', $user))
+        ->assertRedirect($filteredList);
+
+    $this->assertModelMissing($user);
+});
+
+it('steps back to the last page when the requested one is empty', function () {
+    User::factory()->count(16)->create(['name' => 'Rustam']);
+
+    $this->actingAs(adminUser())->get(route('crm.users.index', ['search' => 'Rustam', 'page' => 3]))
+        ->assertRedirect(route('crm.users.index', ['search' => 'Rustam', 'page' => 2]));
+});
+
+it('shows an empty list instead of redirecting when nothing matches', function () {
+    $this->actingAs(adminUser())->get(route('crm.users.index', ['search' => 'nobody']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('users.data', 0));
+});

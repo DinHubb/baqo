@@ -23,7 +23,7 @@ class UserController extends Controller
     /**
      * List users with optional search.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $search = $request->validate(['search' => ['nullable', 'string', 'max:255']])['search'] ?? '';
 
@@ -33,6 +33,11 @@ class UserController extends Controller
             ->latest()
             ->paginate(15)
             ->withQueryString();
+
+        // Deleting the last user on a page leaves it empty, so step back to the last real one.
+        if ($users->currentPage() > $users->lastPage()) {
+            return redirect($users->url($users->lastPage()));
+        }
 
         return Inertia::render('crm/users/Index', [
             'users' => UserResource::collection($users),
@@ -92,6 +97,6 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Пользователь удалён.')]);
 
-        return to_route('crm.users.index');
+        return redirect()->back(fallback: route('crm.users.index'));
     }
 }
