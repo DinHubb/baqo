@@ -4,7 +4,7 @@ services:
         container_name: baqo-mysql
         ports:
             # Host 3307 avoids a clash with a MySQL already on 3306.
-            - '${FORWARD_DB_PORT:-3307}:3306'
+            - '3307:3306'
         environment:
             MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
             MYSQL_ROOT_HOST: '%'
