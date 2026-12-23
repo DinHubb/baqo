@@ -1,6 +1,7 @@
 import {
     BarChart3,
     ClipboardList,
+    Clock,
     CreditCard,
     Handshake,
     HardHat,
@@ -17,6 +18,7 @@ import { computed } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { dashboard, page } from '@/routes/crm';
 import { index as auditIndex } from '@/routes/crm/audit';
+import { index as prayerTimesIndex } from '@/routes/crm/prayer-times';
 import { index as usersIndex } from '@/routes/crm/users';
 import type { CrmNavGroup } from '@/types';
 
@@ -68,6 +70,7 @@ export function useCrmNav() {
             label: 'Администрирование',
             items: [
                 { title: 'Юзеры', href: usersIndex(), icon: Users, permission: 'manage users' },
+                { title: 'Время намазов', href: prayerTimesIndex(), icon: Clock, permission: 'manage prayer times' },
                 { title: 'Журнал действий', href: auditIndex(), icon: ScrollText, permission: 'view audit' },
             ],
         },

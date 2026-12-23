@@ -1,3 +1,5 @@
+import { CITY_TIME_ZONE } from '@/lib/format';
+
 /** Human-readable Russian labels for funeral applications. */
 export const statusLabels: Record<string, string> = {
     new: 'Новая',
@@ -22,6 +24,7 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short' });
 const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', {
     dateStyle: 'short',
     timeStyle: 'short',
+    timeZone: CITY_TIME_ZONE,
 });
 
 /** Shows a raw application field the way staff read it. */

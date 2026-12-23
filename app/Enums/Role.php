@@ -30,6 +30,7 @@ enum Role: string
             self::Moderator => array_filter(
                 Permission::cases(),
                 fn (Permission $permission): bool => ! in_array($permission, [
+                    Permission::ManagePrayerTimes,
                     Permission::ManageUsers,
                     Permission::ViewAudit,
                 ], true),

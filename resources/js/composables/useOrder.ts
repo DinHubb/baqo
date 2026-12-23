@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { prayerTimes, reserveMinutes } from '@/data/site';
-import type { Catalog, PackageId } from '@/data/site';
+import type { Catalog, JanazaSchedule, PackageId } from '@/data/site';
 
 export interface OrderForm {
     gender: 'male' | 'female';
@@ -33,14 +32,6 @@ export interface JanazaSlot {
     janaza: Date;
     vidolash: Date;
     available: boolean;
-}
-
-function atTime(base: Date, hhmm: string, addDays = 0, offsetMin = 0) {
-    const [h = 0, m = 0] = hhmm.split(':').map(Number);
-    const d = new Date(base);
-    d.setDate(d.getDate() + addDays);
-    d.setHours(h, m + offsetMin, 0, 0);
-    return d;
 }
 
 // Состояние заявки живёт на уровне модуля и сохраняется между Inertia-переходами
@@ -78,9 +69,15 @@ const emptyCatalog: Catalog = {
     cemeteries: [],
 };
 
+const emptyJanaza: JanazaSchedule = {
+    prayers: [],
+    reserve: { base: 0, extra: 0 },
+};
+
 export function useOrder() {
-    const page = usePage<{ catalog?: Catalog }>();
+    const page = usePage<{ catalog?: Catalog; janaza?: JanazaSchedule }>();
     const catalog = computed(() => page.props.catalog ?? emptyCatalog);
+    const janaza = computed(() => page.props.janaza ?? emptyJanaza);
 
     const selectedPackage = computed(() =>
         catalog.value.packages.find((p) => p.id === form.value.packageId),
@@ -111,35 +108,26 @@ export function useOrder() {
         const highNoLift = form.value.floor >= 5 && !form.value.lift;
         const zoneC = selectedCemetery.value?.zone === 'В';
         return (
-            reserveMinutes.base +
-            (highNoLift || zoneC ? reserveMinutes.extra : 0)
+            janaza.value.reserve.base +
+            (highNoLift || zoneC ? janaza.value.reserve.extra : 0)
         );
     });
 
     const slots = computed<JanazaSlot[]>(() => {
         const now = new Date();
         const offset = selectedMosque.value?.offset ?? 0;
-        const list: [
-            JanazaSlot['day'],
-            JanazaSlot['prayer'],
-            string,
-            number,
-        ][] = [
-            ['today', 'zuhr', prayerTimes.zuhr, 0],
-            ['today', 'asr', prayerTimes.asr, 0],
-            ['tomorrow', 'zuhr', prayerTimes.zuhr, 1],
-            ['tomorrow', 'asr', prayerTimes.asr, 1],
-        ];
-        return list.map(([day, prayer, time, add]) => {
-            const janaza = atTime(now, time, add, offset);
+
+        return janaza.value.prayers.map(({ id, day, prayer, at }) => {
+            const time = new Date(new Date(at).getTime() + offset * 60 * 1000);
+
             return {
-                id: `${add}-${prayer}`,
+                id,
                 day,
                 prayer,
-                janaza,
-                vidolash: new Date(janaza.getTime() - 60 * 60 * 1000),
+                janaza: time,
+                vidolash: new Date(time.getTime() - 60 * 60 * 1000),
                 available:
-                    (janaza.getTime() - now.getTime()) / 60000 >= reserve.value,
+                    (time.getTime() - now.getTime()) / 60000 >= reserve.value,
             };
         });
     });

@@ -18,6 +18,7 @@ enum Permission: string
     case ViewSubscriptions = 'view subscriptions';
     case ViewPayments = 'view payments';
     case ViewReports = 'view reports';
+    case ManagePrayerTimes = 'manage prayer times';
     case ManageUsers = 'manage users';
     case ViewAudit = 'view audit';
 

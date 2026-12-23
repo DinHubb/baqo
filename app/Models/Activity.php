@@ -27,6 +27,7 @@ class Activity extends BaseActivity
     {
         return match (true) {
             $model instanceof Application => "Заявка {$model->number}",
+            $model instanceof PrayerTime => "Намазы {$model->date}",
             default => $model?->getAttribute('name'),
         };
     }

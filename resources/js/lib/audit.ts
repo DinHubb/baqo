@@ -35,6 +35,8 @@ const fieldLabels: Record<string, string> = {
     has_plot: 'Родовой участок',
     package_name: 'Пакет',
     total: 'Сумма, сомони',
+    zuhr: 'Пешин',
+    asr: 'Аср',
     wishes: 'Пожелания',
 };
 

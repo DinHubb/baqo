@@ -71,16 +71,16 @@ export interface Catalog {
     cemeteries: Cemetery[];
 }
 
-// Время намазов (ханафитский метод) — в продакшене из графика на каждый день
-export const prayerTimes = {
-    zuhr: '12:20',
-    asr: '15:10',
-};
-
-export const reserveMinutes = {
-    base: 270,
-    extra: 30,
-};
+/** Prayer times and crew timing the server passes to the order pages. */
+export interface JanazaSchedule {
+    prayers: {
+        id: string;
+        day: 'today' | 'tomorrow';
+        prayer: 'zuhr' | 'asr';
+        at: string;
+    }[];
+    reserve: { base: number; extra: number };
+}
 
 export const statusIcons = [
     PhoneCall,
