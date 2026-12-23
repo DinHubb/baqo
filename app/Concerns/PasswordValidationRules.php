@@ -10,11 +10,13 @@ trait PasswordValidationRules
     /**
      * Get the validation rules used to validate passwords.
      *
+     * Pass `false` when a blank password means "keep the current one".
+     *
      * @return array<int, Password|ValidationRule|array<mixed>|string>
      */
-    protected function passwordRules(): array
+    protected function passwordRules(bool $required = true): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return [$required ? 'required' : 'nullable', 'string', Password::default(), 'confirmed'];
     }
 
     /**

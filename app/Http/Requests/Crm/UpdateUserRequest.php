@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Crm;
 
+use App\Concerns\PasswordValidationRules;
+use App\Concerns\ProfileValidationRules;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -10,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class UpdateUserRequest extends FormRequest
 {
+    use PasswordValidationRules, ProfileValidationRules;
+
     /**
      * Access is enforced by the route's `can:manage users` middleware.
      */
@@ -19,7 +23,7 @@ class UpdateUserRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, ValidationRule|string>>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -27,9 +31,8 @@ class UpdateUserRequest extends FormRequest
         $user = $this->route('user');
 
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'password' => ['nullable', 'string', 'confirmed', 'min:8'],
+            ...$this->profileRules($user->id),
+            'password' => $this->passwordRules(required: false),
             'role' => ['required', Rule::enum(Role::class)],
         ];
     }

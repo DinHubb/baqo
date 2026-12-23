@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Crm;
 
+use App\Concerns\PasswordValidationRules;
+use App\Concerns\ProfileValidationRules;
 use App\Enums\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,6 +11,8 @@ use Illuminate\Validation\Rule;
 
 class StoreUserRequest extends FormRequest
 {
+    use PasswordValidationRules, ProfileValidationRules;
+
     /**
      * Access is enforced by the route's `can:manage users` middleware.
      */
@@ -18,14 +22,13 @@ class StoreUserRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, ValidationRule|string>>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'confirmed', 'min:8'],
+            ...$this->profileRules(),
+            'password' => $this->passwordRules(),
             'role' => ['required', Rule::enum(Role::class)],
         ];
     }

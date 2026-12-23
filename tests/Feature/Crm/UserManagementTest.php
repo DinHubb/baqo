@@ -7,6 +7,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
@@ -119,6 +120,35 @@ it('rejects a search that is not a string', function () {
     $this->actingAs(adminUser())->from(route('crm.users.index'))->get('/crm/users?search[]=x')
         ->assertRedirect(route('crm.users.index'))
         ->assertSessionHasErrors('search');
+});
+
+it('applies the project password policy to users managed in the crm', function () {
+    Password::defaults(fn () => Password::min(12));
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+    $data = [
+        'name' => 'New',
+        'email' => 'new@baqo.test',
+        'password' => 'short-pass',
+        'password_confirmation' => 'short-pass',
+        'role' => RoleEnum::Operator->value,
+    ];
+    $this->actingAs(adminUser());
+
+    $this->post(route('crm.users.store'), $data)->assertSessionHasErrors('password');
+    $this->patch(route('crm.users.update', $user), $data)->assertSessionHasErrors('password');
+
+    $this->assertDatabaseMissing('users', ['email' => 'new@baqo.test']);
+});
+
+it('rejects an email that belongs to another user', function () {
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+    $other = User::factory()->create();
+
+    $this->actingAs(adminUser())->patch(route('crm.users.update', $user), [
+        'name' => $user->name,
+        'email' => $other->email,
+        'role' => RoleEnum::Operator->value,
+    ])->assertSessionHasErrors('email');
 });
 
 it('changes the password on update only when one is given', function (?string $password, string $expected) {
