@@ -26,7 +26,6 @@ class PageController extends Controller
         'subscriptions' => ['Подписки и фонд', Permission::ViewSubscriptions],
         'payments' => ['Оплата', Permission::ViewPayments],
         'reports' => ['Отчёты и KPI', Permission::ViewReports],
-        'audit' => ['Журнал действий', Permission::ViewAudit],
     ];
 
     /**

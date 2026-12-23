@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -24,6 +25,7 @@ class UserService
             $user->save();
 
             $user->assignRole($data['role']);
+            $this->logRoleChange($user, null, $data['role']);
 
             return $user;
         });
@@ -37,19 +39,38 @@ class UserService
     public function update(User $user, array $data): User
     {
         return DB::transaction(function () use ($user, $data): User {
-            $user->fill([
+            $previousRole = $user->getRoleNames()->first();
+
+            $user->update([
                 'name' => $data['name'],
                 'email' => $data['email'],
             ]);
 
             if (! empty($data['password'])) {
-                $user->password = $data['password'];
+                $this->changePassword($user, $data['password']);
             }
 
-            $user->save();
-            $user->syncRoles($data['role']);
+            if ($previousRole !== $data['role']) {
+                $user->syncRoles($data['role']);
+                $this->logRoleChange($user, $previousRole, $data['role']);
+            }
 
             return $user;
+        });
+    }
+
+    /**
+     * Change the password and record the fact, never the value.
+     */
+    public function changePassword(User $user, string $password): void
+    {
+        DB::transaction(function () use ($user, $password): void {
+            $user->update(['password' => $password]);
+
+            activity()
+                ->performedOn($user)
+                ->event(AuditEvent::PasswordChanged->value)
+                ->log(AuditEvent::PasswordChanged->value);
         });
     }
 
@@ -59,5 +80,17 @@ class UserService
     public function delete(User $user): void
     {
         DB::transaction(fn (): ?bool => $user->delete());
+    }
+
+    /**
+     * Roles live outside the users table, so the model does not log them itself.
+     */
+    private function logRoleChange(User $user, ?string $from, string $to): void
+    {
+        activity()
+            ->performedOn($user)
+            ->event(AuditEvent::RoleChanged->value)
+            ->withChanges(['old' => ['role' => $from], 'attributes' => ['role' => $to]])
+            ->log(AuditEvent::RoleChanged->value);
     }
 }

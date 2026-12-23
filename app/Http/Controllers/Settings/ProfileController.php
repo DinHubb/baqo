@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Activitylog\Facades\Activity;
 
 class ProfileController extends Controller
 {
@@ -39,13 +41,16 @@ class ProfileController extends Controller
     /**
      * Delete the user's profile.
      */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    public function destroy(ProfileDeleteRequest $request, UserService $users): RedirectResponse
     {
         $user = $request->user();
 
         Auth::logout();
 
-        $user->delete();
+        // The user is already signed out here, so name them as the author explicitly.
+        Activity::defaultCauser($user, function () use ($users, $user): void {
+            $users->delete($user);
+        });
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

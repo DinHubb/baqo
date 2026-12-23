@@ -16,6 +16,7 @@ import {
 import { computed } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { dashboard, page } from '@/routes/crm';
+import { index as auditIndex } from '@/routes/crm/audit';
 import { index as usersIndex } from '@/routes/crm/users';
 import type { CrmNavGroup } from '@/types';
 
@@ -67,7 +68,7 @@ export function useCrmNav() {
             label: 'Администрирование',
             items: [
                 { title: 'Юзеры', href: usersIndex(), icon: Users, permission: 'manage users' },
-                { title: 'Журнал действий', href: page('audit'), icon: ScrollText, permission: 'view audit' },
+                { title: 'Журнал действий', href: auditIndex(), icon: ScrollText, permission: 'view audit' },
             ],
         },
     ];
