@@ -17,5 +17,7 @@ it('shares roles and permissions for the authenticated user', function () {
         ->assertInertia(fn ($page) => $page
             ->where('auth.user.roles', fn ($roles) => $roles->contains('operator'))
             ->where('auth.user.permissions', fn ($permissions) => $permissions->contains('view dashboard')
-                && ! $permissions->contains('manage users')));
+                && ! $permissions->contains('manage users'))
+            ->missing('auth.user.two_factor_confirmed_at')
+            ->missing('auth.user.email_verified_at'));
 });
