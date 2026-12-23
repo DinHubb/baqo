@@ -20,6 +20,10 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
         ]);
 
+        if (app()->isProduction()) {
+            return;
+        }
+
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
