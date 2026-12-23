@@ -27,13 +27,13 @@ enum Role: string
     {
         return match ($this) {
             self::Admin => Permission::cases(),
-            self::Moderator => array_values(array_filter(
+            self::Moderator => array_filter(
                 Permission::cases(),
                 fn (Permission $permission): bool => ! in_array($permission, [
                     Permission::ManageUsers,
                     Permission::ViewAudit,
                 ], true),
-            )),
+            ),
             self::Operator => [
                 Permission::ViewDashboard,
                 Permission::ViewApplications,
