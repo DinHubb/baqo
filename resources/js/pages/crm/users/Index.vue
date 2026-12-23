@@ -15,6 +15,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/composables/useAuth';
 import { roleLabel } from '@/lib/roles';
 import { create, destroy, index } from '@/routes/crm/users';
 
@@ -54,6 +55,8 @@ watchDebounced(
     },
     { debounce: 300 },
 );
+
+const { user: currentUser } = useAuth();
 
 const userToEdit = ref<UserRow | null>(null);
 const userToDelete = ref<UserRow | null>(null);
@@ -126,6 +129,7 @@ function confirmDelete(): void {
                                     variant="ghost"
                                     size="icon"
                                     :aria-label="`Удалить ${user.name}`"
+                                    :disabled="user.id === currentUser?.id"
                                     @click="userToDelete = user"
                                 >
                                     <Trash2 class="size-4 text-destructive" />
