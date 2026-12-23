@@ -121,6 +121,7 @@ const payments = computed(() =>
                 <CardContent class="flex flex-col items-start gap-6">
                     <div class="flex flex-col gap-4">
                         <FeatureItem
+                            v-if="selectedPackage"
                             :icon="Package"
                             :title="
                                 t('order.packageName', {

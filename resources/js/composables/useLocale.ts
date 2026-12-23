@@ -72,8 +72,8 @@ export function useLocale() {
     }
 
     function l<T>(value: Localized<T>): T;
-    function l<T>(value: Localized<T> | undefined): T | undefined;
-    function l<T>(value: Localized<T> | undefined): T | undefined {
+    function l<T>(value: Localized<T> | null | undefined): T | undefined;
+    function l<T>(value: Localized<T> | null | undefined): T | undefined {
         if (!value) {
             return undefined;
         }

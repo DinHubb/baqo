@@ -1,13 +1,7 @@
+import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import {
-    cemeteries,
-    extras,
-    mosques,
-    packages,
-    prayerTimes,
-    reserveMinutes,
-} from '@/data/site';
-import type { PackageId } from '@/data/site';
+import { prayerTimes, reserveMinutes } from '@/data/site';
+import type { Catalog, PackageId } from '@/data/site';
 
 export interface OrderForm {
     gender: 'male' | 'female';
@@ -75,19 +69,31 @@ const form = ref<OrderForm>({
 
 const orderId = ref<string | null>(null);
 
+/** Used while leaving the order pages, when the next page has no catalogue. */
+const emptyCatalog: Catalog = {
+    packages: [],
+    extras: [],
+    districts: [],
+    mosques: [],
+    cemeteries: [],
+};
+
 export function useOrder() {
+    const page = usePage<{ catalog?: Catalog }>();
+    const catalog = computed(() => page.props.catalog ?? emptyCatalog);
+
     const selectedPackage = computed(() =>
-        packages.find((p) => p.id === form.value.packageId)!,
+        catalog.value.packages.find((p) => p.id === form.value.packageId),
     );
     const selectedMosque = computed(() =>
-        mosques.find((m) => m.id === form.value.mosque),
+        catalog.value.mosques.find((m) => m.id === form.value.mosque),
     );
     const selectedCemetery = computed(() =>
-        cemeteries.find((c) => c.id === form.value.cemetery),
+        catalog.value.cemeteries.find((c) => c.id === form.value.cemetery),
     );
 
     const paidExtras = computed(() =>
-        extras.filter(
+        catalog.value.extras.filter(
             (e) =>
                 form.value.extras.includes(e.id) &&
                 !e.includedIn?.includes(form.value.packageId),
@@ -96,7 +102,7 @@ export function useOrder() {
 
     const total = computed(
         () =>
-            selectedPackage.value.price +
+            (selectedPackage.value?.price ?? 0) +
             paidExtras.value.reduce((sum, e) => sum + e.price, 0),
     );
 
@@ -148,6 +154,7 @@ export function useOrder() {
     }
 
     return {
+        catalog,
         form,
         orderId,
         selectedPackage,

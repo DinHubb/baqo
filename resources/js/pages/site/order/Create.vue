@@ -83,14 +83,7 @@ import type { GeoAddress } from '@/composables/use2gis';
 import { useLocale } from '@/composables/useLocale';
 import { useOrder } from '@/composables/useOrder';
 import type { JanazaSlot, OrderForm } from '@/composables/useOrder';
-import {
-    cemeteries,
-    contacts,
-    districts,
-    extras,
-    mosques,
-    packages,
-} from '@/data/site';
+import { contacts } from '@/data/site';
 import { formatTime } from '@/lib/format';
 
 type OptionItem<T extends string = string> = {
@@ -104,6 +97,7 @@ type OptionItem<T extends string = string> = {
 const { t, l, content, localePath, price, plusPrice } = useLocale();
 
 const {
+    catalog,
     form,
     slots,
     reserve,
@@ -161,7 +155,7 @@ const dayItems = computed<OptionItem<OrderForm['deathDay']>[]>(() => [
 ]);
 const relationItems = content<string[]>('order.relations');
 const districtItems = computed(() =>
-    districts.map((district) => ({
+    catalog.value.districts.map((district) => ({
         value: district.value,
         label: l(district.label),
     })),
@@ -211,7 +205,7 @@ watch(
 );
 
 const mosqueItems = computed<OptionItem[]>(() =>
-    mosques
+    catalog.value.mosques
         .filter((mosque) => mosque.district === form.value.district)
         .map((mosque) => ({
             value: mosque.id,
@@ -237,14 +231,14 @@ watch(
 );
 
 const cemeteryItems = computed(() =>
-    cemeteries.map((cemetery) => ({
+    catalog.value.cemeteries.map((cemetery) => ({
         value: cemetery.id,
         label: `${l(cemetery.name)} (${t('order.zone', { zone: cemetery.zone })})`,
     })),
 );
 
 const packageItems = computed<OptionItem[]>(() =>
-    packages.map((item) => ({
+    catalog.value.packages.map((item) => ({
         value: item.id,
         label: `${l(item.title)} · ${price(item.price)}`,
         description: l(item.tagline),
@@ -252,7 +246,7 @@ const packageItems = computed<OptionItem[]>(() =>
 );
 
 const packageAccordion = computed(() =>
-    packages.map((item) => ({
+    catalog.value.packages.map((item) => ({
         label: t('order.whatsIncluded', { name: l(item.title) }),
         value: item.id,
         features: item.features.map((feature) => l(feature)),
@@ -261,7 +255,7 @@ const packageAccordion = computed(() =>
 const openedPackage = ref<string | undefined>(form.value.packageId);
 
 const extraItems = computed(() =>
-    extras.map((extra) => {
+    catalog.value.extras.map((extra) => {
         const included = !!extra.includedIn?.includes(form.value.packageId);
 
         return {
@@ -316,6 +310,10 @@ const canNext = computed(() => {
 
     if (step.value === 2) {
         return !!form.value.mosque && !!form.value.cemetery;
+    }
+
+    if (step.value === 3) {
+        return !!selectedPackage.value;
     }
 
     if (step.value === 6) {
@@ -1116,7 +1114,10 @@ function back(): void {
                                 <p class="font-medium">
                                     {{ t('order.summary') }}
                                 </p>
-                                <p class="text-sm text-muted-foreground">
+                                <p
+                                    v-if="selectedPackage"
+                                    class="text-sm text-muted-foreground"
+                                >
                                     {{
                                         t('order.packageName', {
                                             name: l(selectedPackage.title),
@@ -1151,6 +1152,7 @@ function back(): void {
 
                         <div class="flex flex-col gap-4">
                             <FeatureItem
+                                v-if="selectedPackage"
                                 :icon="Package"
                                 :title="`«${l(selectedPackage.title)}»`"
                                 :description="price(selectedPackage.price)"

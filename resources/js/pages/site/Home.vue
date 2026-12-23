@@ -35,10 +35,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useLocale } from '@/composables/useLocale';
 import { useOrder } from '@/composables/useOrder';
 import { articles } from '@/data/knowledge';
-import { contacts, packages } from '@/data/site';
-import type { PackageId } from '@/data/site';
+import { contacts } from '@/data/site';
+import type { PackageId, PackageItem } from '@/data/site';
 
 type Item = { title: string; description: string };
+
+defineProps<{
+    packages: PackageItem[];
+}>();
 
 const { t, l, content, localePath, price } = useLocale();
 const { form } = useOrder();
