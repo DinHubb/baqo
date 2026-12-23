@@ -28,7 +28,9 @@ type UserRow = {
 
 type Paginated = {
     data: UserRow[];
-    links: { url: string | null; label: string; active: boolean }[];
+    meta: {
+        links: { url: string | null; label: string; active: boolean }[];
+    };
 };
 
 const props = defineProps<{
@@ -135,8 +137,8 @@ function confirmDelete(): void {
             </table>
         </div>
 
-        <div v-if="users.links.length > 3" class="flex flex-wrap items-center gap-1">
-            <template v-for="(link, i) in users.links" :key="i">
+        <div v-if="users.meta.links.length > 3" class="flex flex-wrap items-center gap-1">
+            <template v-for="(link, i) in users.meta.links" :key="i">
                 <Button
                     v-if="link.url"
                     variant="outline"

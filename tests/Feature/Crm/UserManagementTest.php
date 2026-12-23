@@ -2,10 +2,13 @@
 
 use App\Enums\Role as RoleEnum;
 use App\Models\User;
+use App\Services\UserService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 uses(RefreshDatabase::class);
 
@@ -57,6 +60,8 @@ it('creates a user with a role', function () {
 
     $created = User::where('email', 'new@baqo.test')->firstOrFail();
     expect($created->hasRole('operator'))->toBeTrue();
+    expect($created->email_verified_at)->not->toBeNull();
+    expect(Hash::check('password', $created->password))->toBeTrue();
 });
 
 it('rejects an invalid role', function () {
@@ -80,6 +85,58 @@ it('changes a user role on update', function () {
 
     expect($user->fresh()->hasRole('moderator'))->toBeTrue();
 });
+
+it('does not keep a new user when the role cannot be assigned', function () {
+    $data = ['name' => 'New', 'email' => 'new@baqo.test', 'password' => 'password', 'role' => 'missing'];
+
+    expect(fn () => app(UserService::class)->create($data))->toThrow(RoleDoesNotExist::class);
+
+    $this->assertDatabaseMissing('users', ['email' => 'new@baqo.test']);
+});
+
+it('finds users by name or email', function (string $search) {
+    $match = User::factory()->withRole(RoleEnum::Operator)->create(['name' => 'Rustam', 'email' => 'dispatch@baqo.test']);
+    User::factory()->create(['name' => 'Other', 'email' => 'other@example.com']);
+
+    $this->actingAs(adminUser())->get(route('crm.users.index', ['search' => $search]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('users.data', 1)
+            ->where('users.data.0.id', $match->id)
+            ->where('filters.search', $search));
+})->with(['name' => 'Rust', 'email' => 'dispatch@']);
+
+it('keeps the search in the pagination links', function () {
+    User::factory()->count(16)->create(['name' => 'Rustam']);
+
+    $this->actingAs(adminUser())->get(route('crm.users.index', ['search' => 'Rustam']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('users.data', 15)
+            ->where('users.meta.links.2.url', fn (string $url) => str_contains($url, 'search=Rustam')));
+});
+
+it('rejects a search that is not a string', function () {
+    $this->actingAs(adminUser())->from(route('crm.users.index'))->get('/crm/users?search[]=x')
+        ->assertRedirect(route('crm.users.index'))
+        ->assertSessionHasErrors('search');
+});
+
+it('changes the password on update only when one is given', function (?string $password, string $expected) {
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+
+    $this->actingAs(adminUser())->patch(route('crm.users.update', $user), [
+        'name' => $user->name,
+        'email' => $user->email,
+        'password' => $password,
+        'password_confirmation' => $password,
+        'role' => RoleEnum::Operator->value,
+    ])->assertSessionHasNoErrors();
+
+    expect(Hash::check($expected, $user->fresh()->password))->toBeTrue();
+})->with([
+    'blank keeps the old one' => [null, 'password'],
+    'new one replaces it' => ['new-password', 'new-password'],
+]);
 
 it('returns to the filtered list after an update', function () {
     $user = User::factory()->withRole(RoleEnum::Operator)->create();
