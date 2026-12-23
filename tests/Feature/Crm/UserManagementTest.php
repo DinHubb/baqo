@@ -5,6 +5,7 @@ use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -23,6 +24,25 @@ it('forbids an operator from the users list', function () {
 
 it('lets an admin open the users list', function () {
     $this->actingAs(adminUser())->get(route('crm.users.index'))->assertOk();
+});
+
+it('shows the create form with the available roles', function () {
+    $this->actingAs(adminUser())->get(route('crm.users.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('crm/users/Create')
+            ->where('roles', ['admin', 'moderator', 'operator']));
+});
+
+it('shows the edit form with the available roles', function () {
+    $user = User::factory()->withRole(RoleEnum::Operator)->create();
+
+    $this->actingAs(adminUser())->get(route('crm.users.edit', $user))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('crm/users/Edit')
+            ->where('user.role', 'operator')
+            ->where('roles', ['admin', 'moderator', 'operator']));
 });
 
 it('creates a user with a role', function () {

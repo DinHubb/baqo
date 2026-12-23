@@ -9,6 +9,16 @@ enum Role: string
     case Operator = 'operator';
 
     /**
+     * All role string values.
+     *
+     * @return array<int, string>
+     */
+    public static function values(): array
+    {
+        return array_map(fn (self $role): string => $role->value, self::cases());
+    }
+
+    /**
      * Permissions granted to this role.
      *
      * @return array<int, Permission>
