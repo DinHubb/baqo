@@ -16,7 +16,6 @@ class PageController extends Controller
      * @var array<string, array{0: string, 1: Permission}>
      */
     private const SECTIONS = [
-        'applications' => ['Заявки', Permission::ViewApplications],
         'dispatch' => ['Диспетчерская', Permission::ViewDispatch],
         'cargo200' => ['Груз 200', Permission::ViewCargo200],
         'feedback' => ['Обратная связь', Permission::ViewFeedback],

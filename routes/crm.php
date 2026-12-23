@@ -1,11 +1,14 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\Crm\ApplicationController;
+use App\Http\Controllers\Crm\ApplicationStatusController;
 use App\Http\Controllers\Crm\AuditController;
 use App\Http\Controllers\Crm\DashboardController;
 use App\Http\Controllers\Crm\PageController;
 use App\Http\Controllers\Crm\PrayerTimeController;
 use App\Http\Controllers\Crm\UserController;
+use App\Models\Application;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])
@@ -15,6 +18,19 @@ Route::middleware(['auth'])
         Route::get('/', [DashboardController::class, 'index'])
             ->middleware('can:'.Permission::ViewDashboard->value)
             ->name('dashboard');
+
+        Route::resource('applications', ApplicationController::class)
+            ->except('destroy')
+            ->middlewareFor(['index', 'show'], 'can:'.Permission::ViewApplications->value)
+            ->middlewareFor(['create', 'store'], 'can:create,'.Application::class)
+            ->middlewareFor(['edit', 'update'], 'can:update,application');
+        Route::controller(ApplicationStatusController::class)
+            ->prefix('applications/{application}/status')
+            ->name('applications.status.')
+            ->group(function () {
+                Route::put('/', 'update')->name('update')->middleware('can:'.Permission::ManageApplications->value);
+                Route::delete('/', 'destroy')->name('destroy')->middleware('can:revert,application');
+            });
 
         Route::resource('users', UserController::class)
             ->except(['show', 'edit'])

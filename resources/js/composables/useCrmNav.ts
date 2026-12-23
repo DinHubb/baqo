@@ -17,6 +17,7 @@ import {
 import { computed } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { dashboard, page } from '@/routes/crm';
+import { index as applicationsIndex } from '@/routes/crm/applications';
 import { index as auditIndex } from '@/routes/crm/audit';
 import { index as prayerTimesIndex } from '@/routes/crm/prayer-times';
 import { index as usersIndex } from '@/routes/crm/users';
@@ -34,7 +35,7 @@ export function useCrmNav() {
             label: 'Основное',
             items: [
                 { title: 'Дашборд', href: dashboard(), icon: LayoutGrid, permission: 'view dashboard' },
-                { title: 'Заявки', href: page('applications'), icon: ClipboardList, permission: 'view applications' },
+                { title: 'Заявки', href: applicationsIndex(), icon: ClipboardList, permission: 'view applications' },
             ],
         },
         {

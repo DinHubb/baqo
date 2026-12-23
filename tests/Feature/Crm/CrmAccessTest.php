@@ -34,7 +34,7 @@ it('forbids an operator from a reports placeholder', function () {
 it('shows a placeholder the operator may view', function () {
     $operator = User::factory()->withRole(RoleEnum::Operator)->create();
 
-    $this->actingAs($operator)->get(route('crm.page', 'applications'))->assertOk();
+    $this->actingAs($operator)->get(route('crm.page', 'dispatch'))->assertOk();
 });
 
 it('404s an unknown placeholder section', function () {
