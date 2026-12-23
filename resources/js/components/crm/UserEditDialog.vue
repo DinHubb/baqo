@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +20,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useAuth } from '@/composables/useAuth';
 import { roleLabel } from '@/lib/roles';
 import { update } from '@/routes/crm/users';
 
@@ -36,6 +37,13 @@ const props = defineProps<{
 
 /** The user being edited; the dialog is open while it is set. */
 const user = defineModel<EditableUser | null>('user', { required: true });
+
+const { user: currentUser } = useAuth();
+
+/** The server forbids changing your own role, so the field is locked. */
+const isEditingSelf = computed(
+    () => user.value !== null && user.value.id === currentUser.value?.id,
+);
 
 const form = useForm({
     name: '',
@@ -137,7 +145,7 @@ function submit(): void {
 
                 <div class="grid gap-2">
                     <Label for="role">Роль</Label>
-                    <Select v-model="form.role">
+                    <Select v-model="form.role" :disabled="isEditingSelf">
                         <SelectTrigger id="role">
                             <SelectValue placeholder="Выберите роль" />
                         </SelectTrigger>
@@ -151,6 +159,12 @@ function submit(): void {
                             </SelectItem>
                         </SelectContent>
                     </Select>
+                    <p
+                        v-if="isEditingSelf"
+                        class="text-xs text-muted-foreground"
+                    >
+                        Свою роль изменить нельзя.
+                    </p>
                     <InputError :message="form.errors.role" />
                 </div>
 
