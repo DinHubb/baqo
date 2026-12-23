@@ -9,6 +9,7 @@ enum AuditEvent: string
     case Deleted = 'deleted';
     case RoleChanged = 'role_changed';
     case PasswordChanged = 'password_changed';
+    case StatusChanged = 'status_changed';
 
     /**
      * All event string values.

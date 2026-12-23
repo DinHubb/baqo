@@ -11,6 +11,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { changeValue, eventLabel, fieldLabel } from '@/lib/audit';
+import type { ChangeValue } from '@/lib/audit';
 import { index } from '@/routes/crm/audit';
 
 type ActivityRow = {
@@ -18,7 +19,7 @@ type ActivityRow = {
     event: string | null;
     causer: string | null;
     subject: string | null;
-    changes: { field: string; old: string | null; new: string | null }[];
+    changes: { field: string; old: ChangeValue; new: ChangeValue }[];
     created_at: string | null;
 };
 
@@ -116,7 +117,7 @@ function formatDate(value: string | null): string {
                         <th class="px-4 py-3 font-medium">Когда</th>
                         <th class="px-4 py-3 font-medium">Кто</th>
                         <th class="px-4 py-3 font-medium">Событие</th>
-                        <th class="px-4 py-3 font-medium">Над кем</th>
+                        <th class="px-4 py-3 font-medium">Над чем</th>
                         <th class="px-4 py-3 font-medium">Изменения</th>
                     </tr>
                 </thead>

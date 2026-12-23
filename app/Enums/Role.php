@@ -37,6 +37,7 @@ enum Role: string
             self::Operator => [
                 Permission::ViewDashboard,
                 Permission::ViewApplications,
+                Permission::ManageApplications,
                 Permission::ViewDispatch,
                 Permission::ViewFeedback,
             ],

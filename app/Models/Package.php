@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Concerns\CatalogItem;
+use Database\Factories\PackageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -24,7 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['slug', 'name', 'price', 'is_highlighted', 'tagline', 'description', 'features', 'position', 'is_active'])]
 class Package extends Model
 {
-    use CatalogItem;
+    /** @use HasFactory<PackageFactory> */
+    use CatalogItem, HasFactory;
 
     /**
      * Extras already covered by the package price.

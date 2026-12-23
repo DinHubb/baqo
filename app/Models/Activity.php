@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Models\Activity as BaseActivity;
 
 /**
@@ -10,15 +11,23 @@ use Spatie\Activitylog\Models\Activity as BaseActivity;
 class Activity extends BaseActivity
 {
     /**
-     * Snapshot the names, so entries stay readable after a user is renamed or deleted.
+     * Snapshot the names, so entries stay readable after the record is renamed or deleted.
      */
     protected static function booted(): void
     {
         static::creating(function (self $activity): void {
             $activity->properties = collect($activity->properties)->merge([
-                'causer_name' => $activity->causer?->getAttribute('name'),
-                'subject_name' => $activity->subject?->getAttribute('name'),
+                'causer_name' => self::label($activity->causer),
+                'subject_name' => self::label($activity->subject),
             ]);
         });
+    }
+
+    private static function label(?Model $model): ?string
+    {
+        return match (true) {
+            $model instanceof Application => "Заявка {$model->number}",
+            default => $model?->getAttribute('name'),
+        };
     }
 }

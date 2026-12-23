@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Concerns\CatalogItem;
+use Database\Factories\ExtraFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -22,7 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['slug', 'name', 'price', 'description', 'why', 'position', 'is_active'])]
 class Extra extends Model
 {
-    use CatalogItem;
+    /** @use HasFactory<ExtraFactory> */
+    use CatalogItem, HasFactory;
 
     /**
      * Packages that already include this service.
