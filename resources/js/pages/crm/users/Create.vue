@@ -22,7 +22,7 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Юзеры', href: index() },
+            { title: 'Пользователи', href: index() },
             { title: 'Новый пользователь', href: store() },
         ],
     },

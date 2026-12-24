@@ -42,7 +42,7 @@ const props = defineProps<{
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Юзеры', href: index() }],
+        breadcrumbs: [{ title: 'Пользователи', href: index() }],
     },
 });
 
@@ -74,7 +74,7 @@ function confirmDelete(): void {
 </script>
 
 <template>
-    <Head title="Админка — Юзеры" />
+    <Head title="Админка — Пользователи" />
 
     <div class="flex h-full flex-1 flex-col gap-4 p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">

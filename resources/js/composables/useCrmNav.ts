@@ -71,7 +71,7 @@ export function useCrmNav() {
         {
             label: 'Администрирование',
             items: [
-                { title: 'Юзеры', href: usersIndex(), icon: Users, permission: 'manage users' },
+                { title: 'Пользователи', href: usersIndex(), icon: Users, permission: 'manage users' },
                 { title: 'Время намазов', href: prayerTimesIndex(), icon: Clock, permission: 'manage prayer times' },
                 { title: 'Журнал действий', href: auditIndex(), icon: ScrollText, permission: 'view audit' },
             ],
