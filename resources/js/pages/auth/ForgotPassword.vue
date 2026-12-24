@@ -10,8 +10,8 @@ import { login } from '@/routes';
 
 defineOptions({
     layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'Восстановление пароля',
+        description: 'Введите email, и мы отправим ссылку для сброса пароля',
     },
 });
 
@@ -21,7 +21,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head title="Восстановление пароля" />
 
     <div
         v-if="status"
@@ -37,7 +37,7 @@ defineProps<{
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">Email</Label>
                 <Input
                     id="email"
                     type="email"
@@ -56,14 +56,14 @@ defineProps<{
                     data-test="email-password-reset-link-button"
                 >
                     <Spinner v-if="processing" />
-                    Email password reset link
+                    Отправить ссылку
                 </Button>
             </div>
         </Form>
 
         <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+            <span>Или вернитесь на</span>
+            <TextLink :href="login()">страницу входа</TextLink>
         </div>
     </div>
 </template>

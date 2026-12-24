@@ -1,0 +1,16 @@
+{
+    "Profile updated.": "Профиль обновлён.",
+    "Password updated.": "Пароль изменён.",
+    "You are the only administrator. Give someone else the admin role first.": "Вы единственный администратор. Сначала назначьте администратором кого-то ещё.",
+    "The provided password was incorrect.": "Неверный пароль.",
+    "The provided two factor authentication code was invalid.": "Неверный код подтверждения.",
+    "The provided two factor recovery code was invalid.": "Неверный код восстановления.",
+    "Invalid credential format.": "Неверный формат ключа доступа.",
+    "Passkey registration session expired. Please try again.": "Время на добавление ключа истекло. Попробуйте ещё раз.",
+    "Passkey verification session expired. Please try again.": "Время на проверку ключа истекло. Попробуйте ещё раз.",
+    "Unable to register passkey. Please try again.": "Не удалось добавить ключ доступа. Попробуйте ещё раз.",
+    "Unable to register this passkey.": "Не удалось добавить этот ключ доступа.",
+    "Unable to sign in with this account.": "Не удалось войти в этот аккаунт.",
+    "Unable to verify passkey. Please try again.": "Не удалось проверить ключ доступа. Попробуйте ещё раз.",
+    "Passkey not recognized. It may have been removed from your account.": "Ключ доступа не найден. Возможно, он был удалён из аккаунта."
+}
